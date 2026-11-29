@@ -10,7 +10,7 @@ import java.time.LocalDate
 
 /** Base SQLite local con los gastos y las formas de pago configurables. */
 class GastosDb private constructor(private val context: Context) :
-    SQLiteOpenHelper(context, "gastos.db", null, 1) {
+    SQLiteOpenHelper(context, "gastos.db", null, 2) {
 
     companion object {
         @Volatile private var instance: GastosDb? = null
@@ -47,9 +47,57 @@ class GastosDb private constructor(private val context: Context) :
             )"""
         )
         FORMAS_PAGO_DEFAULT.forEach { db.insert("formas_pago", null, ContentValues().apply { put("nombre", it) }) }
+        crearMonedas(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) crearMonedas(db)
+    }
+
+    private fun crearMonedas(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE monedas (
+                codigo TEXT PRIMARY KEY COLLATE NOCASE,
+                simbolo TEXT NOT NULL,
+                nombre TEXT NOT NULL DEFAULT '',
+                orden INTEGER NOT NULL
+            )"""
+        )
+        Monedas.DEFAULT.forEachIndexed { i, m -> insertarMoneda(db, m, i) }
+    }
+
+    private fun insertarMoneda(db: SQLiteDatabase, m: Moneda, orden: Int): Boolean =
+        db.insertWithOnConflict(
+            "monedas", null,
+            ContentValues().apply {
+                put("codigo", m.codigo); put("simbolo", m.simbolo); put("nombre", m.nombre); put("orden", orden)
+            },
+            SQLiteDatabase.CONFLICT_IGNORE,
+        ) != -1L
+
+    // ---------- Monedas ----------
+
+    fun monedas(): List<Moneda> =
+        readableDatabase.rawQuery("SELECT codigo, simbolo, nombre FROM monedas ORDER BY orden, codigo", null)
+            .use { c -> buildList { while (c.moveToNext()) add(Moneda(c.getString(0), c.getString(1), c.getString(2))) } }
+
+    fun simbolos(): Map<String, String> = monedas().associate { it.codigo to it.simbolo }
+
+    /** Devuelve false si el código ya existía. */
+    fun agregarMoneda(m: Moneda): Boolean {
+        val orden = readableDatabase.rawQuery("SELECT COALESCE(MAX(orden), 0) + 1 FROM monedas", null)
+            .use { if (it.moveToFirst()) it.getInt(0) else 99 }
+        return insertarMoneda(writableDatabase, m, orden)
+    }
+
+    fun borrarMoneda(codigo: String) {
+        if (codigo.equals(Monedas.ARS, ignoreCase = true)) return
+        writableDatabase.delete("monedas", "codigo = ?", arrayOf(codigo))
+    }
+
+    fun usosMoneda(codigo: String): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM gastos WHERE moneda = ?", arrayOf(codigo))
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
 
     // ---------- Gastos ----------
 

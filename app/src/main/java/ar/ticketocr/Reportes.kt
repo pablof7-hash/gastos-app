@@ -84,3 +84,44 @@ data class TablaTotales(
         }
     }
 }
+
+/** Totalizadores del dashboard. Los importes se agrupan por moneda (no se suman entre sí). */
+data class Resumen(
+    val cantidad: Int,
+    val totalPorMoneda: Map<String, Double>,
+    val mesCantidad: Int,
+    val mesPorMoneda: Map<String, Double>,
+    val pendientesCantidad: Int,
+    val pendientesPorMoneda: Map<String, Double>,
+    val informadosCantidad: Int,
+    /** Últimos 7 días en la moneda principal, del más antiguo a hoy. */
+    val semana: List<Pair<LocalDate, Double>>,
+    /** Mes actual en la moneda principal, por forma de pago, de mayor a menor. */
+    val mesPorForma: List<Pair<String, Double>>,
+) {
+    companion object {
+        fun armar(gastos: List<Gasto>, hoy: LocalDate, principal: String = Monedas.ARS): Resumen {
+            fun porMoneda(l: List<Gasto>) = l.groupBy { it.moneda }.mapValues { (_, v) -> v.sumOf { it.total } }
+            val inicioMes = hoy.withDayOfMonth(1)
+            val mes = gastos.filter { !it.fecha.isBefore(inicioMes) && !it.fecha.isAfter(hoy) }
+            val pend = gastos.filter { !it.informado }
+            val desde = hoy.minusDays(6)
+            val semanaMap = gastos.filter { it.moneda == principal && !it.fecha.isBefore(desde) && !it.fecha.isAfter(hoy) }
+                .groupBy { it.fecha }.mapValues { (_, v) -> v.sumOf { it.total } }
+            return Resumen(
+                cantidad = gastos.size,
+                totalPorMoneda = porMoneda(gastos),
+                mesCantidad = mes.size,
+                mesPorMoneda = porMoneda(mes),
+                pendientesCantidad = pend.size,
+                pendientesPorMoneda = porMoneda(pend),
+                informadosCantidad = gastos.size - pend.size,
+                semana = (6 downTo 0).map { hoy.minusDays(it.toLong()).let { d -> d to (semanaMap[d] ?: 0.0) } },
+                mesPorForma = mes.filter { it.moneda == principal }
+                    .groupBy { it.formaPago.ifEmpty { Csv.SIN_FORMA } }
+                    .map { (f, v) -> f to v.sumOf { it.total } }
+                    .sortedByDescending { it.second },
+            )
+        }
+    }
+}

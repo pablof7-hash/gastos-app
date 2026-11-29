@@ -66,3 +66,29 @@ class ReportesTest {
         assertEquals(1157.0, t30.total, 0.001)
     }
 }
+
+class ResumenTest {
+    private val hoy = LocalDate.of(2026, 11, 29)
+    private fun g(f: LocalDate, total: Double, forma: String, moneda: String = Monedas.ARS, inf: Boolean = false) =
+        Gasto(fecha = f, comercio = "", cuit = "", total = total, moneda = moneda, formaPago = forma, informado = inf)
+
+    @Test fun resumen() {
+        val r = Resumen.armar(listOf(
+            g(hoy, 100.0, "Efectivo"),
+            g(hoy.minusDays(1), 50.0, "Débito", inf = true),
+            g(hoy.minusDays(1), 20.0, "Efectivo", Monedas.USD),
+            g(LocalDate.of(2026, 10, 30), 1000.0, "Crédito", inf = true),  // mes anterior
+        ), hoy)
+        assertEquals(4, r.cantidad)
+        assertEquals(1150.0, r.totalPorMoneda[Monedas.ARS]!!, 0.001)
+        assertEquals(3, r.mesCantidad)
+        assertEquals(150.0, r.mesPorMoneda[Monedas.ARS]!!, 0.001)
+        assertEquals(20.0, r.mesPorMoneda[Monedas.USD]!!, 0.001)
+        assertEquals(2, r.pendientesCantidad)
+        assertEquals(2, r.informadosCantidad)
+        assertEquals(7, r.semana.size)
+        assertEquals(hoy to 100.0, r.semana.last())
+        assertEquals(50.0, r.semana[5].second, 0.001)
+        assertEquals(listOf("Efectivo" to 100.0, "Débito" to 50.0), r.mesPorForma)
+    }
+}

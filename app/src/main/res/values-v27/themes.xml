@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.TicketOCR" parent="Base.Theme.TicketOCR">
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+    </style>
+</resources>

@@ -21,6 +21,11 @@ class SinFiltroAdapter(context: Context, private val items: List<String>) :
     }
 }
 
+/** Chip de selección (estilo Filter de Material 3). */
+fun android.view.ViewGroup.chipFiltro(): com.google.android.material.chip.Chip =
+    android.view.LayoutInflater.from(context).inflate(R.layout.chip_filtro, this, false)
+        as com.google.android.material.chip.Chip
+
 fun AutoCompleteTextView.opciones(items: List<String>) = setAdapter(SinFiltroAdapter(context, items))
 
 /** MaterialDatePicker trabaja en milisegundos UTC. */

@@ -19,11 +19,15 @@ data class Gasto(
     val informadoEn: Long? = null,
 )
 
+data class Moneda(val codigo: String, val simbolo: String, val nombre: String)
+
 object Monedas {
-    const val ARS = "ARS"
+    const val ARS = "ARS"   // moneda por defecto, no se puede borrar
     const val USD = "USD"
-    val todas = listOf(ARS, USD)
-    fun simbolo(m: String) = if (m == USD) "US$" else "$"
+    val DEFAULT = listOf(
+        Moneda(ARS, "$", "Peso argentino"),
+        Moneda(USD, "US$", "Dólar estadounidense"),
+    )
 }
 
 val FORMAS_PAGO_DEFAULT = listOf("MercadoPago", "Efectivo", "Débito", "Crédito")
@@ -37,6 +41,10 @@ object Fmt {
     }.format(v)
 
     fun fecha(d: LocalDate): String = d.format(fecha)
+
+    /** "$ 1.234,56" con el símbolo de la moneda (o el código si no se conoce). */
+    fun monto(v: Double, moneda: String, simbolos: Map<String, String>): String =
+        "${simbolos[moneda] ?: moneda} ${importe(v)}"
 
     /** Acepta d/M/yyyy, dd-MM-yy, dd.MM.yyyy. */
     fun parseFecha(s: String): LocalDate? {

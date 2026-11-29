@@ -9,6 +9,7 @@ App Android que lee tickets de compra argentinos con la cámara y extrae
 - Generación de CSV en cualquier momento (separado por `;`, abre bien en Excel en español): toma solo
   los gastos sin informar del período elegido y pregunta si marcarlos como informados.
 - Reporte de totales por día y forma de pago (últimos 7 o 30 días).
+- Interfaz Material 3 con dashboard de inicio, modo oscuro y colores dinámicos (Android 12+).
 
 ## Compilar
 
@@ -24,8 +25,13 @@ oficial ejecutado con `qemu-x86_64`).
 
 ## Estructura
 
-- `TicketParser.kt` — heurísticas de extracción (Kotlin puro, con tests).
-- `MainActivity.kt` — cámara/galería, OCR, formulario, historial y exportación.
-- `GastosDb.kt` — base SQLite (gastos y formas de pago); migra los datos de la v0.2.
-- `Reportes.kt` — períodos, CSV y tabla de totales (Kotlin puro, con tests).
-- `ReportActivity.kt` / `SettingsActivity.kt` — reporte de totales y configuración.
+- `MainActivity.kt` — navegación inferior: Inicio, Gastos, Configuración.
+- `DashboardFragment.kt` — totalizadores, gráfico de 7 días, gasto por forma de pago, últimos gastos.
+- `GastosFragment.kt` / `GastoItem.kt` — lista de gastos con estado (rojo sin informar, verde informado).
+- `CameraActivity.kt` — cámara integrada (CameraX), galería y carga a mano.
+- `GastoActivity.kt` — formulario de alta/edición con OCR (ML Kit).
+- `AjustesFragment.kt` / `ConfigListas.kt` — Configuración: Formas de pago y Monedas.
+- `ReportActivity.kt` — tabla de totales por día y forma de pago (7 / 30 días).
+- `CsvExport.kt` — generación del CSV de no informados.
+- `GastosDb.kt` — base SQLite (gastos, formas de pago, monedas); migra los datos de versiones anteriores.
+- `TicketParser.kt`, `Reportes.kt` — lógica pura con tests.
