@@ -1,3 +1,7 @@
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,9 +15,13 @@ android {
         applicationId = "ar.ticketocr"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
         // Limitar a ABIs de teléfonos reales para achicar el APK
+        // Fecha y hora del build, para "Acerca de"
+        val buildDate = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"))
+            .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+        buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 

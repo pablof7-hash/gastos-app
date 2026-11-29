@@ -76,19 +76,23 @@ class ResumenTest {
         val r = Resumen.armar(listOf(
             g(hoy, 100.0, "Efectivo"),
             g(hoy.minusDays(1), 50.0, "Débito", inf = true),
+            g(hoy.minusDays(2), 80.0, "Efectivo"),
             g(hoy.minusDays(1), 20.0, "Efectivo", Monedas.USD),
-            g(LocalDate.of(2026, 10, 30), 1000.0, "Crédito", inf = true),  // mes anterior
+            g(LocalDate.of(2026, 10, 31), 300.0, "Transferencia"),          // día 30 hacia atrás: entra
+            g(LocalDate.of(2026, 10, 30), 1000.0, "Crédito", inf = true),   // día 31: fuera
         ), hoy)
-        assertEquals(4, r.cantidad)
-        assertEquals(1150.0, r.totalPorMoneda[Monedas.ARS]!!, 0.001)
-        assertEquals(3, r.mesCantidad)
-        assertEquals(150.0, r.mesPorMoneda[Monedas.ARS]!!, 0.001)
+        assertEquals(6, r.cantidad)
+        assertEquals(1530.0, r.totalPorMoneda[Monedas.ARS]!!, 0.001)
+        assertEquals(4, r.mesCantidad)
+        assertEquals(230.0, r.mesPorMoneda[Monedas.ARS]!!, 0.001)
         assertEquals(20.0, r.mesPorMoneda[Monedas.USD]!!, 0.001)
-        assertEquals(2, r.pendientesCantidad)
+        assertEquals(4, r.pendientesCantidad)
         assertEquals(2, r.informadosCantidad)
-        assertEquals(7, r.semana.size)
-        assertEquals(hoy to 100.0, r.semana.last())
-        assertEquals(50.0, r.semana[5].second, 0.001)
-        assertEquals(listOf("Efectivo" to 100.0, "Débito" to 50.0), r.mesPorForma)
+        // Formas dinámicas: solo las que tienen datos, de mayor a menor; "Crédito" queda afuera
+        assertEquals(
+            listOf("Transferencia" to 300.0, "Efectivo" to 180.0, "Débito" to 50.0),
+            r.formasPorMoneda[Monedas.ARS],
+        )
+        assertEquals(listOf("Efectivo" to 20.0), r.formasPorMoneda[Monedas.USD])
     }
 }

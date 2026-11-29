@@ -17,6 +17,10 @@ import java.util.Locale
 /** Tabla de totales por día y forma de pago, con vistas alternativas de 7 o 30 días. */
 class ReportActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_DIAS = "dias"
+    }
+
     private lateinit var b: ActivityReportBinding
     private lateinit var db: GastosDb
     private val diaFmt = DateTimeFormatter.ofPattern("EEE dd/MM", Locale("es", "AR"))
@@ -30,7 +34,9 @@ class ReportActivity : AppCompatActivity() {
         db = GastosDb.get(this)
         moneda = savedInstanceState?.getString("moneda") ?: Monedas.ARS
 
-        if (savedInstanceState == null) b.toggleDias.check(R.id.btn7)
+        if (savedInstanceState == null) {
+            b.toggleDias.check(if (intent.getIntExtra(EXTRA_DIAS, 7) == 30) R.id.btn30 else R.id.btn7)
+        }
         b.toggleDias.addOnButtonCheckedListener { _, _, checked -> if (checked) render() }
         armarChipsMoneda()
     }

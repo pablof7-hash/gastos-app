@@ -28,7 +28,8 @@ class AjustesFragment : FragmentoRefrescable() {
 
         b.itemVersion.icono.setImageResource(R.drawable.ic_info)
         b.itemVersion.titulo.text = "Ticket OCR"
-        b.itemVersion.subtitulo.text = "Versión ${BuildConfig.VERSION_NAME} · OCR sin conexión"
+        b.itemVersion.subtitulo.text =
+            "Versión ${BuildConfig.VERSION_NAME}\nDesarrollada por Pablo Fernandez\nÚltimo build: ${BuildConfig.BUILD_DATE}"
         b.itemVersion.accion.visibility = View.GONE
     }
 

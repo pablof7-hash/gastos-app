@@ -94,20 +94,22 @@ data class Resumen(
     val pendientesCantidad: Int,
     val pendientesPorMoneda: Map<String, Double>,
     val informadosCantidad: Int,
-    /** Últimos 7 días en la moneda principal, del más antiguo a hoy. */
-    val semana: List<Pair<LocalDate, Double>>,
-    /** Mes actual en la moneda principal, por forma de pago, de mayor a menor. */
-    val mesPorForma: List<Pair<String, Double>>,
+    /**
+     * Últimos [DIAS_FORMAS] días: por moneda, las formas de pago con gastos y su total,
+     * de mayor a menor. La lista sale de los datos, no de la configuración.
+     */
+    val formasPorMoneda: Map<String, List<Pair<String, Double>>>,
 ) {
     companion object {
-        fun armar(gastos: List<Gasto>, hoy: LocalDate, principal: String = Monedas.ARS): Resumen {
+        const val DIAS_FORMAS = 30
+
+        fun armar(gastos: List<Gasto>, hoy: LocalDate): Resumen {
             fun porMoneda(l: List<Gasto>) = l.groupBy { it.moneda }.mapValues { (_, v) -> v.sumOf { it.total } }
             val inicioMes = hoy.withDayOfMonth(1)
             val mes = gastos.filter { !it.fecha.isBefore(inicioMes) && !it.fecha.isAfter(hoy) }
             val pend = gastos.filter { !it.informado }
-            val desde = hoy.minusDays(6)
-            val semanaMap = gastos.filter { it.moneda == principal && !it.fecha.isBefore(desde) && !it.fecha.isAfter(hoy) }
-                .groupBy { it.fecha }.mapValues { (_, v) -> v.sumOf { it.total } }
+            val desde = hoy.minusDays(DIAS_FORMAS - 1L)
+            val periodo = gastos.filter { !it.fecha.isBefore(desde) && !it.fecha.isAfter(hoy) }
             return Resumen(
                 cantidad = gastos.size,
                 totalPorMoneda = porMoneda(gastos),
@@ -116,11 +118,11 @@ data class Resumen(
                 pendientesCantidad = pend.size,
                 pendientesPorMoneda = porMoneda(pend),
                 informadosCantidad = gastos.size - pend.size,
-                semana = (6 downTo 0).map { hoy.minusDays(it.toLong()).let { d -> d to (semanaMap[d] ?: 0.0) } },
-                mesPorForma = mes.filter { it.moneda == principal }
-                    .groupBy { it.formaPago.ifEmpty { Csv.SIN_FORMA } }
-                    .map { (f, v) -> f to v.sumOf { it.total } }
-                    .sortedByDescending { it.second },
+                formasPorMoneda = periodo.groupBy { it.moneda }.mapValues { (_, l) ->
+                    l.groupBy { it.formaPago.ifEmpty { Csv.SIN_FORMA } }
+                        .map { (f, v) -> f to v.sumOf { it.total } }
+                        .sortedWith(compareByDescending<Pair<String, Double>> { it.second }.thenBy { it.first })
+                },
             )
         }
     }

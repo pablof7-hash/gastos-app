@@ -239,9 +239,9 @@
                     android:text="Generar CSV de no informados"
                     app:icon="@drawable/ic_share" />
 
-                <!-- Últimos 7 días -->
+                <!-- Últimos 30 días por forma de pago -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSemana"
+                    android:id="@+id/cardFormas"
                     style="@style/Widget.Material3.CardView.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -263,11 +263,10 @@
                             android:orientation="horizontal">
 
                             <TextView
-                                android:id="@+id/semanaTitulo"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Últimos 7 días"
+                                android:text="Por forma de pago · últimos 30 días"
                                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                             <ImageView
@@ -279,46 +278,35 @@
                         </LinearLayout>
 
                         <TextView
-                            android:id="@+id/semanaTotal"
+                            android:id="@+id/formasTotal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
-                        <ar.ticketocr.BarChartView
-                            android:id="@+id/grafico"
-                            android:layout_width="match_parent"
-                            android:layout_height="160dp"
-                            android:layout_marginTop="12dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Por forma de pago -->
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.Material3.CardView.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardCornerRadius="20dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Este mes por forma de pago"
-                            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                        <LinearLayout
-                            android:id="@+id/listaFormas"
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipsMonedaFormas"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:orientation="vertical" />
+                            app:selectionRequired="true"
+                            app:singleSelection="true" />
+
+                        <ar.ticketocr.HBarChartView
+                            android:id="@+id/graficoFormas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" />
+
+                        <TextView
+                            android:id="@+id/formasVacio"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Sin gastos en los últimos 30 días."
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
