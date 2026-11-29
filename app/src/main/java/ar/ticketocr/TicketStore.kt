@@ -10,6 +10,7 @@ data class SavedTicket(
     val cuit: String,
     val fecha: String,
     val total: String,
+    val textoOcr: String = "",
 )
 
 /** Historial simple guardado en SharedPreferences como JSON. */
@@ -22,7 +23,7 @@ class TicketStore(context: Context) {
             val o = arr.getJSONObject(i)
             SavedTicket(
                 o.getLong("id"), o.optString("comercio"), o.optString("cuit"),
-                o.optString("fecha"), o.optString("total"),
+                o.optString("fecha"), o.optString("total"), o.optString("textoOcr"),
             )
         }
     }
@@ -37,6 +38,7 @@ class TicketStore(context: Context) {
             arr.put(
                 JSONObject().put("id", it.id).put("comercio", it.comercio).put("cuit", it.cuit)
                     .put("fecha", it.fecha).put("total", it.total)
+                    .put("textoOcr", it.textoOcr)
             )
         }
         prefs.edit().putString("items", arr.toString()).apply()

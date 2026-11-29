@@ -151,6 +151,7 @@ class MainActivity : AppCompatActivity() {
                 System.currentTimeMillis(), comercio,
                 b.edCuit.text?.toString()?.trim().orEmpty(),
                 b.edFecha.text?.toString()?.trim().orEmpty(), total,
+                b.rawText.text?.toString().orEmpty(),
             )
         )
         toast("Ticket guardado")
@@ -194,8 +195,12 @@ class MainActivity : AppCompatActivity() {
         if (items.isEmpty()) { toast("No hay tickets para exportar"); return }
         fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
         val csv = buildString {
-            append("fecha;comercio;cuit;total\n")
-            items.forEach { append("${q(it.fecha)};${q(it.comercio)};${q(it.cuit)};${q(it.total)}\n") }
+            append("fecha;comercio;cuit;total;texto_ocr\r\n")
+            items.forEach {
+                // Una sola celda por ticket: los renglones del OCR se unen con " | "
+                val texto = it.textoOcr.lines().map(String::trim).filter(String::isNotEmpty).joinToString(" | ")
+                append("${q(it.fecha)};${q(it.comercio)};${q(it.cuit)};${q(it.total)};${q(texto)}\r\n")
+            }
         }
         val dir = File(cacheDir, "photos").apply { mkdirs() }
         val file = File(dir, "tickets.csv").apply { writeText("﻿" + csv) }
