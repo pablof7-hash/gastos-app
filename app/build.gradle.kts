@@ -11,8 +11,8 @@ android {
         applicationId = "ar.ticketocr"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
         // Limitar a ABIs de teléfonos reales para achicar el APK
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -21,6 +21,8 @@ android {
         release { isMinifyEnabled = false }
     }
     compileOptions {
+        // java.time en Android 7 (minSdk 24)
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -36,5 +38,6 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     // OCR on-device con modelo latino incluido en el APK (funciona sin internet)
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     testImplementation("junit:junit:4.13.2")
 }
