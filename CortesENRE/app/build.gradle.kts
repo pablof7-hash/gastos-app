@@ -15,15 +15,20 @@ android {
         applicationId = "ar.cortesenre"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
         val buildDate = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"))
             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
     }
 
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            // Versión optimizada (no depurable): Android la compila y ejecuta con menos CPU que la de depuración.
+            // Se firma con la misma clave que las versiones anteriores para que se instale encima sin perder datos.
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
