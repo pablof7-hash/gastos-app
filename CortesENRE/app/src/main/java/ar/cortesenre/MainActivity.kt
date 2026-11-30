@@ -23,6 +23,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
     private val items by lazy { Items(this) }
+    private val zonas by lazy { Zonas(assets.open("areas.json").bufferedReader().use { it.readText() }) }
     private val prefs by lazy { getSharedPreferences("cortes", MODE_PRIVATE) }
 
     private var lat: Double? = null
@@ -92,6 +93,27 @@ class MainActivity : AppCompatActivity() {
             if (la != null && lo != null) consultar(la, lo, forzar = false)
         }
         b.swipe.setOnRefreshListener { refrescar() }
+
+        // Pestañas por servicio
+        b.tabs.addTab(b.tabs.newTab().setText("Luz").setIcon(R.drawable.ic_bolt))
+        b.tabs.addTab(b.tabs.newTab().setText("Agua").setIcon(R.drawable.ic_water))
+        b.tabs.addTab(b.tabs.newTab().setText("Gas").setIcon(R.drawable.ic_flame))
+        b.tabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
+                prefs.edit().putInt("pestania", tab.position).apply()
+                mostrarPestania(tab.position)
+            }
+            override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
+            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
+        })
+        val pestania = prefs.getInt("pestania", 0).coerceIn(0, 2)
+        b.tabs.getTabAt(pestania)?.select()
+        mostrarPestania(pestania)
+        mostrarZona(null)
+
+        // Agua: consulta de AySA por número de cuenta
+        b.cuentaAysa.setText(prefs.getString("cuentaAysa", ""))
+        b.consultarAysa.setOnClickListener { consultarAysa() }
         b.cardFallas.setOnClickListener { if (Estado.reporte != null) ListaActivity.abrir(this, ListaActivity.FALLAS) }
         b.cardCercanos.setOnClickListener { if (Estado.reporte != null) ListaActivity.abrir(this, ListaActivity.CERCANOS) }
 
@@ -200,6 +222,8 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun consultarAhora(la: Double, lo: Double, forzar: Boolean) {
         lat = la; lon = lo
+        // La empresa de cada servicio sale de la ubicación; no depende de que responda el ENRE
+        mostrarZona(zonas.zona(la, lo))
         try {
             var d = datos
             // Los datos del ENRE cambian cada 5 minutos: se reutilizan si tienen menos de 1 minuto
@@ -234,6 +258,76 @@ class MainActivity : AppCompatActivity() {
             else com.google.android.material.color.MaterialColors.getColor(b.estado, com.google.android.material.R.attr.colorOnSurfaceVariant)
         )
         b.estado.visibility = View.VISIBLE
+    }
+
+    private fun mostrarPestania(i: Int) {
+        b.panelLuz.visibility = if (i == 0) View.VISIBLE else View.GONE
+        b.panelAgua.visibility = if (i == 1) View.VISIBLE else View.GONE
+        b.panelGas.visibility = if (i == 2) View.VISIBLE else View.GONE
+    }
+
+    /** Muestra qué empresa presta cada servicio en la ubicación y sus contactos. Sin ubicación muestra todas. */
+    private fun mostrarZona(z: Zona?) {
+        val partido = z?.partido?.let { Zonas.nombreLindo(it) }
+        val sinUbicacion = "Buscá una dirección o usá tu ubicación para saber qué empresa te corresponde."
+
+        // Luz
+        b.contactosLuz.removeAllViews()
+        b.contactosLuzZona.text = when {
+            z == null -> sinUbicacion
+            z.luz != null -> "En esta ubicación${partido?.let { " ($it)" } ?: ""} la luz la distribuye ${z.luz.nombre}."
+            else -> "La ubicación está fuera del área de EDENOR y EDESUR."
+        }
+        if (z?.luz != null) {
+            b.contactosLuz.addView(items.prestador(b.contactosLuz, z.luz, "Te corresponde por la dirección consultada", destacada = true))
+        } else {
+            b.contactosLuz.addView(items.prestador(b.contactosLuz, Contactos.EDENOR))
+            b.contactosLuz.addView(items.prestador(b.contactosLuz, Contactos.EDESUR))
+        }
+        b.contactosLuz.addView(items.prestador(b.contactosLuz, Contactos.ENREGE_LUZ))
+
+        // Agua
+        b.contactosAgua.removeAllViews()
+        b.contactosAguaZona.text = when {
+            z == null -> sinUbicacion
+            z.aysa == true -> "AySA presta servicio en $partido (en algunas zonas la red puede no llegar)."
+            z.aysa == false -> "AySA no presta servicio en $partido según su área de concesión: el agua la provee el municipio, una cooperativa u otro prestador. Consultá en tu factura."
+            else -> "La ubicación está fuera del AMBA; AySA podría no prestar servicio ahí."
+        }
+        b.contactosAgua.addView(
+            items.prestador(b.contactosAgua, Contactos.AYSA, destacada = z?.aysa == true)
+        )
+        b.contactosAgua.addView(items.prestador(b.contactosAgua, Contactos.ERAS))
+
+        // Gas
+        b.contactosGas.removeAllViews()
+        b.contactosGasZona.text = when {
+            z == null -> sinUbicacion
+            z.gas != null -> "En $partido el gas lo distribuye ${z.gas.nombre}."
+            partido != null -> "No pudimos confirmar qué empresa distribuye el gas en $partido. Fijate en tu factura."
+            else -> "La ubicación está fuera del AMBA."
+        }
+        if (z?.gas != null) {
+            b.contactosGas.addView(items.prestador(b.contactosGas, z.gas, "Te corresponde por la dirección consultada", destacada = true))
+        } else {
+            b.contactosGas.addView(items.prestador(b.contactosGas, Contactos.METROGAS, "CABA y zona sur"))
+            b.contactosGas.addView(items.prestador(b.contactosGas, Contactos.NATURGY, "Zona norte y oeste"))
+        }
+        b.contactosGas.addView(items.prestador(b.contactosGas, Contactos.ENREGE_GAS))
+    }
+
+    private fun consultarAysa() {
+        val cuenta = b.cuentaAysa.text?.toString()?.filter { it.isDigit() }.orEmpty()
+        prefs.edit().putString("cuentaAysa", cuenta).apply()
+        // Se completa el número en la página oficial; la búsqueda (con su verificación anti-robots) la hace el usuario
+        val js = "(function(){var c=document.getElementById('cuenta');var f=document.getElementById('formCuentaServ');" +
+            "if(c){c.value='$cuenta';c.dispatchEvent(new Event('input'));}" +
+            "if(f){f.scrollIntoView({block:'center'});}})()"
+        WebActivity.abrirUrls(
+            this, "Cortes de agua · AySA",
+            listOf("https://www.aysa.com.ar/usuarios/interrupcion_servicio/cortes_de_servicio_de_agua"),
+            jsAlCargar = if (cuenta.isNotEmpty()) js else null
+        )
     }
 
     private fun mostrarLugar(texto: String) {
@@ -315,6 +409,9 @@ class MainActivity : AppCompatActivity() {
                     "• más de ${Analisis.fmt(Analisis.UMBRAL_MASIVO)} usuarios sin luz en una distribuidora\n" +
                     "• una distribuidora que no informa sus cortes\n" +
                     "Se marcan \"cerca tuyo\" las que están a menos de ${Analisis.RADIO_FALLA_CERCANA_KM.toInt()} km.\n\n" +
+                    "Agua y gas: AySA, MetroGAS y Naturgy BAN no publican mapas de cortes, así que la app muestra " +
+                    "qué empresa te corresponde según la dirección (por partido) y sus contactos de emergencia, " +
+                    "y permite consultar en AySA si tu cuenta tiene un corte.\n\n" +
                     "App no oficial. Compilada el ${BuildConfig.BUILD_DATE}."
             )
             .setPositiveButton("OK", null)

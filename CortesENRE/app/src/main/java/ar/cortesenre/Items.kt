@@ -1,13 +1,18 @@
 package ar.cortesenre
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import ar.cortesenre.databinding.ItemCorteBinding
+import ar.cortesenre.databinding.ItemPrestadorBinding
+import com.google.android.material.button.MaterialButton
 
 /** Arma las tarjetas de cortes y fallas; la usan la pantalla principal y la de listado. */
 class Items(private val a: Activity) {
@@ -94,5 +99,52 @@ class Items(private val a: Activity) {
                 .putExtra(WebActivity.EXTRA_FOCO_LAT, lat)
                 .putExtra(WebActivity.EXTRA_FOCO_LON, lon)
         )
+    }
+
+    /** Tarjeta de una empresa con un botón por contacto: llama o abre WhatsApp. */
+    fun prestador(padre: LinearLayout, p: Prestador, nota: String = p.nota, destacada: Boolean = false): View {
+        val v = ItemPrestadorBinding.inflate(inflater, padre, false)
+        v.nombre.text = p.nombre
+        v.nota.text = nota
+        if (destacada) {
+            v.card.strokeWidth = (2 * a.resources.displayMetrics.density).toInt()
+            v.card.strokeColor = com.google.android.material.color.MaterialColors.getColor(
+                v.card, com.google.android.material.R.attr.colorPrimary
+            )
+        }
+        p.contactos.forEach { c ->
+            val b = inflater.inflate(R.layout.item_boton_contacto, v.contenido, false) as MaterialButton
+            b.text = "${c.etiqueta}\n${c.numero}"
+            b.setIconResource(if (c.tipo == TipoContacto.WHATSAPP) R.drawable.ic_chat else R.drawable.ic_phone)
+            b.contentDescription = (if (c.tipo == TipoContacto.WHATSAPP) "Abrir WhatsApp con " else "Llamar a ") + c.numero
+            b.setOnClickListener { if (c.tipo == TipoContacto.WHATSAPP) whatsapp(c.numero) else llamar(c.numero) }
+            v.contenido.addView(b)
+        }
+        return v.root
+    }
+
+    /** Abre el marcador con el número cargado (no llama solo, no requiere permisos). */
+    fun llamar(numero: String) {
+        val digitos = numero.filter { it.isDigit() }
+        try {
+            a.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$digitos")))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(a, "No hay una app de teléfono para llamar al $numero", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Abre el chat de WhatsApp con el número (celular argentino: 54 9 + código de área + número). */
+    fun whatsapp(numero: String) {
+        var d = numero.filter { it.isDigit() }
+        if (!d.startsWith("54")) d = "549$d"
+        val uri = Uri.parse("https://wa.me/$d")
+        for (paquete in listOf("com.whatsapp", "com.whatsapp.w4b", null)) {
+            try {
+                a.startActivity(Intent(Intent.ACTION_VIEW, uri).apply { if (paquete != null) setPackage(paquete) })
+                return
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
+        Toast.makeText(a, "No se pudo abrir WhatsApp", Toast.LENGTH_LONG).show()
     }
 }

@@ -28,13 +28,15 @@ class WebActivity : AppCompatActivity() {
         const val EXTRA_FOCO_LAT = "focoLat"
         const val EXTRA_FOCO_LON = "focoLon"
         const val EXTRA_HORIZONTAL = "horizontal"
+        const val EXTRA_JS = "js"
 
-        fun abrirUrls(ctx: Context, titulo: String, urls: List<String>, horizontal: Boolean = false) {
+        fun abrirUrls(ctx: Context, titulo: String, urls: List<String>, horizontal: Boolean = false, jsAlCargar: String? = null) {
             ctx.startActivity(
                 Intent(ctx, WebActivity::class.java)
                     .putExtra(EXTRA_TITULO, titulo)
                     .putExtra(EXTRA_URLS, urls.toTypedArray())
                     .putExtra(EXTRA_HORIZONTAL, horizontal)
+                    .putExtra(EXTRA_JS, jsAlCargar)
             )
         }
     }
@@ -76,6 +78,7 @@ class WebActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 b.progreso.visibility = View.GONE
                 if (esMapa) view?.evaluateJavascript("render(${datosMapa()})", null)
+                else intent.getStringExtra(EXTRA_JS)?.let { view?.evaluateJavascript(it, null) }
             }
 
             override fun onReceivedError(view: WebView?, req: WebResourceRequest?, err: WebResourceError?) {
