@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/actualizar" android:icon="@drawable/ic_refresh"
+        android:title="Actualizar" app:showAsAction="ifRoom" />
+    <item android:id="@+id/grafico" android:title="Gráfico de cortes (ENRE)" />
+    <item android:id="@+id/mapaOficial" android:title="Mapa oficial de cortes (ENRE)" />
+    <item android:id="@+id/tablaEdenor" android:title="Tabla de cortes EDENOR" />
+    <item android:id="@+id/tablaEdesur" android:title="Tabla de cortes EDESUR" />
+    <item android:id="@+id/acerca" android:title="Acerca de" />
+</menu>

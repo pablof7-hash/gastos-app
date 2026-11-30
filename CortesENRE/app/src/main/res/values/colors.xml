@@ -1,0 +1,8 @@
+<resources>
+    <bool name="light_bars">true</bool>
+    <color name="edenor">#1565C0</color>
+    <color name="edesur">#2E7D32</color>
+    <color name="falla">#C62828</color>
+    <color name="falla_fondo">#FDECEA</color>
+    <color name="falla_texto">#5F1412</color>
+</resources>

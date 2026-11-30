@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.CortesENRE" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#1B5FAE</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+    </style>
+</resources>

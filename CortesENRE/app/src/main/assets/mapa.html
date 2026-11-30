@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body, #mapa { height: 100%; margin: 0; padding: 0; font-family: sans-serif; }
+  .leyenda { background: rgba(255,255,255,.92); padding: 8px 10px; border-radius: 8px;
+             font-size: 12px; line-height: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+               margin-right: 6px; vertical-align: -2px; }
+  #error { display: none; padding: 24px; }
+  .popup b { font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<div id="error"><h3>No se pudo cargar el mapa</h3><p>Revisá la conexión a internet.</p></div>
+<script>
+var COLOR = { EDENOR: '#1565C0', EDESUR: '#2E7D32' };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function km(d) {
+  return d < 1 ? (Math.round(d * 100) * 10) + ' m' : d.toFixed(1).replace('.', ',') + ' km';
+}
+
+function render(r) {
+  if (typeof L === 'undefined') {
+    document.getElementById('mapa').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+    return;
+  }
+  if (!r) return;
+  var mapa = L.map('mapa', { zoomControl: true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19, subdomains: 'abcd',
+    attribution: '&copy; OpenStreetMap &copy; CARTO · Datos: ENRE'
+  }).addTo(mapa);
+
+  var circulo = L.circle([r.lat, r.lon], {
+    radius: r.radioKm * 1000, color: '#C62828', weight: 2, fillOpacity: 0.05
+  }).addTo(mapa);
+  L.circleMarker([r.lat, r.lon], {
+    radius: 8, color: '#fff', weight: 3, fillColor: '#D32F2F', fillOpacity: 1
+  }).addTo(mapa).bindPopup('<b>Ubicación consultada</b>');
+
+  var foco = null, focoDist = 1e9;
+  r.puntos.forEach(function (p) {
+    var media = p.t === 'MEDIA';
+    var dentro = p.d <= r.radioKm;
+    var m = L.circleMarker([p.lat, p.lon], {
+      radius: media ? 8 : 5,
+      color: media ? '#000' : (COLOR[p.e] || '#555'),
+      weight: media ? 1.5 : 1,
+      fillColor: COLOR[p.e] || '#555',
+      fillOpacity: dentro ? 0.9 : 0.45
+    }).addTo(mapa);
+    m.bindPopup('<div class="popup"><b>' + esc(p.titulo) + '</b><br>' +
+      esc(p.e) + ' · ' + esc(p.loc) + (p.partido ? ' (' + esc(p.partido) + ')' : '') + '<br>' +
+      'Usuarios afectados: <b>' + esc(p.u) + '</b><br>' +
+      (p.norm ? 'Normalización: ' + esc(p.norm) + '<br>' : '') +
+      (p.alim ? 'Alimentador: ' + esc(p.alim) + '<br>' : '') +
+      'A ' + km(p.d) + ' de la ubicación</div>');
+    if (r.foco) {
+      var dd = Math.abs(p.lat - r.foco.lat) + Math.abs(p.lon - r.foco.lon);
+      if (dd < focoDist) { focoDist = dd; foco = m; }
+    }
+  });
+
+  var leyenda = L.control({ position: 'bottomleft' });
+  leyenda.onAdd = function () {
+    var d = L.DomUtil.create('div', 'leyenda');
+    d.innerHTML = '<i style="background:#1565C0"></i>EDENOR<br>' +
+      '<i style="background:#2E7D32"></i>EDESUR<br>' +
+      '<i style="background:#888;border:1.5px solid #000"></i>Media tensión (grande)<br>' +
+      '<i style="background:#888;width:8px;height:8px;margin:0 8px 0 2px"></i>Baja tensión<br>' +
+      '<i style="background:#D32F2F;border:2px solid #fff"></i>Ubicación · radio ' +
+      String(r.radioKm).replace('.', ',') + ' km';
+    return d;
+  };
+  leyenda.addTo(mapa);
+
+  if (r.foco) {
+    mapa.setView([r.foco.lat, r.foco.lon], 16);
+    if (foco) foco.openPopup();
+  } else {
+    mapa.fitBounds(circulo.getBounds(), { padding: [10, 10] });
+  }
+}
+</script>
+</body>
+</html>
