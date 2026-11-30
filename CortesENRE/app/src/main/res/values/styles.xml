@@ -1,0 +1,11 @@
+<resources>
+    <!-- Chips del radio de búsqueda: siempre con recuadro; el elegido en blanco con letra negra -->
+    <style name="Chip.Radio" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_fondo</item>
+        <item name="android:textColor">@color/chip_texto</item>
+        <item name="chipStrokeColor">@color/chip_borde</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+    </style>
+</resources>

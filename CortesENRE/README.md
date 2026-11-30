@@ -1,6 +1,6 @@
-# Cortes ENRE (Android)
+# Servicios (Android) — antes "Cortes ENRE"
 
-App no oficial que muestra los cortes de luz de EDENOR y EDESUR cerca de tu ubicación (GPS) o de una dirección, con los datos públicos del ENRE.
+App no oficial con el estado de la luz, el agua y el gas en el AMBA. Primero se ingresa una dirección (o se usa el GPS) y después se navega entre Luz, Agua y Gas. Los cortes de luz de EDENOR y EDESUR salen de los datos públicos del ENRE.
 
 - Cortes a menos de 1, 2 (por defecto) o 5 km, ordenados por distancia.
 - Fallas importantes: alimentadores con ≥1.000 usuarios sin luz, subestaciones con ≥3 alimentadores caídos, cortes masivos (≥50.000) y distribuidoras que no informan.

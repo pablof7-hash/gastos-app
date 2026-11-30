@@ -17,8 +17,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CortesENRE">
 
+        <!-- Pantalla inicial: ingreso de la dirección o uso del GPS -->
         <activity
-            android:name=".MainActivity"
+            android:name=".InicioActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -26,6 +27,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Servicios (luz, agua y gas) de la ubicación elegida -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:parentActivityName=".InicioActivity" />
 
         <activity
             android:name=".ListaActivity"

@@ -1,25 +1,24 @@
 package ar.cortesenre
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import ar.cortesenre.databinding.ActivityMainBinding
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+/** Servicios (luz, agua y gas) de la ubicación elegida en la pantalla de inicio. */
 class MainActivity : AppCompatActivity() {
+
+    companion object {
+        const val EXTRA_LAT = "lat"
+        const val EXTRA_LON = "lon"
+        const val EXTRA_LUGAR = "lugar"
+    }
 
     private lateinit var b: ActivityMainBinding
     private val items by lazy { Items(this) }
@@ -31,15 +30,6 @@ class MainActivity : AppCompatActivity() {
     private var datos: Red.Datos? = null
     private var datosHora = 0L
     private var trabajo: Job? = null
-
-    private val pedirPermiso = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { r ->
-        if (r.values.any { it }) buscarConGps()
-        else mostrarEstado("Sin permiso de ubicación. Podés buscar escribiendo una dirección.")
-    }
-
-    private val modoGps get() = b.modo.checkedButtonId == R.id.modoGps
 
     private val radioKm: Double
         get() = when (b.radios.checkedChipId) {
@@ -60,14 +50,14 @@ class MainActivity : AppCompatActivity() {
                 R.id.mapaOficial -> WebActivity.abrirUrls(this, "Mapa oficial ENRE", Red.MAPA_OFICIAL)
                 R.id.tablaEdenor -> WebActivity.abrirUrls(this, "Cortes EDENOR", Red.TABLA_EDENOR)
                 R.id.tablaEdesur -> WebActivity.abrirUrls(this, "Cortes EDESUR", Red.TABLA_EDESUR)
-                R.id.acerca -> acercaDe()
+                R.id.acerca -> Dialogos.acercaDe(this)
             }
             true
         }
 
+        b.toolbar.setNavigationOnClickListener { finish() }
+
         // Preferencias guardadas
-        b.modo.check(if (prefs.getString("modo", "gps") == "dir") R.id.modoDireccion else R.id.modoGps)
-        b.direccion.setText(prefs.getString("direccion", ""))
         b.radios.check(
             when (prefs.getFloat("radio", 2f)) {
                 1f -> R.id.r1
@@ -75,18 +65,6 @@ class MainActivity : AppCompatActivity() {
                 else -> R.id.r2
             }
         )
-        actualizarModo()
-
-        b.modo.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            prefs.edit().putString("modo", if (id == R.id.modoGps) "gps" else "dir").apply()
-            actualizarModo()
-        }
-        b.usarGps.setOnClickListener { buscarConGps() }
-        b.buscar.setOnClickListener { buscarDireccion() }
-        b.direccion.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_SEARCH) { buscarDireccion(); true } else false
-        }
         b.radios.setOnCheckedStateChangeListener { _, _ ->
             prefs.edit().putFloat("radio", radioKm.toFloat()).apply()
             val la = lat; val lo = lon
@@ -117,102 +95,19 @@ class MainActivity : AppCompatActivity() {
         b.cardFallas.setOnClickListener { if (Estado.reporte != null) ListaActivity.abrir(this, ListaActivity.FALLAS) }
         b.cardCercanos.setOnClickListener { if (Estado.reporte != null) ListaActivity.abrir(this, ListaActivity.CERCANOS) }
 
-        // Arranque: repetir la última consulta
-        if (savedInstanceState == null) {
-            if (modoGps && tienePermiso()) buscarConGps()
-            else if (!modoGps && prefs.contains("dirLat")) {
-                val la = prefs.getFloat("dirLat", 0f).toDouble()
-                val lo = prefs.getFloat("dirLon", 0f).toDouble()
-                mostrarLugar(prefs.getString("dirDesc", "") ?: "")
-                consultar(la, lo, forzar = true)
-            }
-        }
+        // Ubicación elegida en la pantalla de inicio
+        val la = intent.getDoubleExtra(EXTRA_LAT, Double.NaN)
+        val lo = intent.getDoubleExtra(EXTRA_LON, Double.NaN)
+        if (la.isNaN() || lo.isNaN()) { finish(); return }
+        Estado.reporte = null  // no mostrar datos de una dirección anterior
+        mostrarLugar(intent.getStringExtra(EXTRA_LUGAR).orEmpty())
+        consultar(la, lo, forzar = true)
     }
 
-    private fun actualizarModo() {
-        b.panelDireccion.visibility = if (modoGps) View.GONE else View.VISIBLE
-        b.usarGps.visibility = if (modoGps) View.VISIBLE else View.GONE
-    }
 
     private fun refrescar() {
-        if (modoGps) buscarConGps()
-        else {
-            val la = lat; val lo = lon
-            if (la != null && lo != null) consultar(la, lo, forzar = true)
-            else if (!b.direccion.text.isNullOrBlank()) buscarDireccion()
-            else b.swipe.isRefreshing = false
-        }
-    }
-
-    private fun tienePermiso() =
-        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-
-    private fun buscarConGps() {
-        if (!tienePermiso()) {
-            b.swipe.isRefreshing = false
-            pedirPermiso.launch(
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-            )
-            return
-        }
-        if (!Ubicacion.gpsActivado(this)) {
-            b.swipe.isRefreshing = false
-            MaterialAlertDialogBuilder(this)
-                .setTitle("Ubicación desactivada")
-                .setMessage("Activá la ubicación del teléfono para buscar cortes cerca tuyo, o escribí una dirección.")
-                .setPositiveButton("Activar") { _, _ -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-                .setNegativeButton("Cancelar", null)
-                .show()
-            return
-        }
-        trabajo?.cancel()
-        trabajo = lifecycleScope.launch {
-            cargando(true, "Obteniendo tu ubicación…")
-            val loc = Ubicacion.actual(this@MainActivity)
-            if (loc == null) {
-                cargando(false)
-                mostrarEstado("No se pudo obtener la ubicación. Probá al aire libre o buscá por dirección.")
-                return@launch
-            }
-            mostrarLugar("Tu ubicación (±${loc.accuracy.toInt()} m)")
-            launch {
-                Ubicacion.direccionDe(this@MainActivity, loc.latitude, loc.longitude)?.let {
-                    mostrarLugar("Tu ubicación: $it (±${loc.accuracy.toInt()} m)")
-                }
-            }
-            consultarAhora(loc.latitude, loc.longitude, forzar = true)
-        }
-    }
-
-    private fun buscarDireccion() {
-        val texto = b.direccion.text?.toString()?.trim().orEmpty()
-        if (texto.length < 3) {
-            b.direccionLayout.error = "Escribí una dirección"
-            b.swipe.isRefreshing = false
-            return
-        }
-        b.direccionLayout.error = null
-        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
-            .hideSoftInputFromWindow(b.direccion.windowToken, 0)
-        trabajo?.cancel()
-        trabajo = lifecycleScope.launch {
-            cargando(true, "Buscando la dirección…")
-            val lugar = Ubicacion.buscarDireccion(this@MainActivity, texto)
-            if (lugar == null) {
-                cargando(false)
-                mostrarEstado("No se encontró \"$texto\". Probá agregando la localidad, por ejemplo: \"Av. Rivadavia 5000, CABA\".")
-                return@launch
-            }
-            prefs.edit()
-                .putString("direccion", texto)
-                .putFloat("dirLat", lugar.lat.toFloat())
-                .putFloat("dirLon", lugar.lon.toFloat())
-                .putString("dirDesc", lugar.descripcion)
-                .apply()
-            mostrarLugar(lugar.descripcion)
-            consultarAhora(lugar.lat, lugar.lon, forzar = true)
-        }
+        val la = lat; val lo = lon
+        if (la != null && lo != null) consultar(la, lo, forzar = true) else b.swipe.isRefreshing = false
     }
 
     private fun consultar(la: Double, lo: Double, forzar: Boolean) {
@@ -269,7 +164,7 @@ class MainActivity : AppCompatActivity() {
     /** Muestra qué empresa presta cada servicio en la ubicación y sus contactos. Sin ubicación muestra todas. */
     private fun mostrarZona(z: Zona?) {
         val partido = z?.partido?.let { Zonas.nombreLindo(it) }
-        val sinUbicacion = "Buscá una dirección o usá tu ubicación para saber qué empresa te corresponde."
+        val sinUbicacion = "No se pudo determinar la ubicación."
 
         // Luz
         b.contactosLuz.removeAllViews()
@@ -396,27 +291,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun abrirGrafico() =
         WebActivity.abrirUrls(this, "Gráfico de cortes ENRE", Red.GRAFICO, horizontal = true)
-
-    private fun acercaDe() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Cortes ENRE ${BuildConfig.VERSION_NAME}")
-            .setMessage(
-                "Muestra los cortes de luz de EDENOR y EDESUR cercanos a tu ubicación o a una dirección, " +
-                    "con los datos públicos del ENRE (mapa de cortes y tablas por distribuidora).\n\n" +
-                    "Se considera falla importante:\n" +
-                    "• un alimentador con ${Analisis.fmt(Analisis.UMBRAL_ALIMENTADOR)} usuarios o más sin luz\n" +
-                    "• una subestación con ${Analisis.UMBRAL_ALIMENTADORES_SUBESTACION} alimentadores o más fuera de servicio\n" +
-                    "• más de ${Analisis.fmt(Analisis.UMBRAL_MASIVO)} usuarios sin luz en una distribuidora\n" +
-                    "• una distribuidora que no informa sus cortes\n" +
-                    "Se marcan \"cerca tuyo\" las que están a menos de ${Analisis.RADIO_FALLA_CERCANA_KM.toInt()} km.\n\n" +
-                    "Agua y gas: AySA, MetroGAS y Naturgy BAN no publican mapas de cortes, así que la app muestra " +
-                    "qué empresa te corresponde según la dirección (por partido) y sus contactos de emergencia, " +
-                    "y permite consultar en AySA si tu cuenta tiene un corte.\n\n" +
-                    "App no oficial. Compilada el ${BuildConfig.BUILD_DATE}."
-            )
-            .setPositiveButton("OK", null)
-            .show()
-    }
 }
 
 /** Último reporte, compartido con la pantalla del mapa. */
