@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import ar.cortesenre.databinding.ActivityMainBinding
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -105,28 +106,44 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    /** Botón "Actualizar" y deslizar hacia abajo: siempre vuelve a descargar los datos del ENRE. */
     private fun refrescar() {
         val la = lat; val lo = lon
-        if (la != null && lo != null) consultar(la, lo, forzar = true) else b.swipe.isRefreshing = false
+        if (la == null || lo == null) { b.swipe.isRefreshing = false; return }
+        b.swipe.isRefreshing = true
+        consultar(la, lo, forzar = true, manual = true)
     }
 
-    private fun consultar(la: Double, lo: Double, forzar: Boolean) {
+    private fun consultar(la: Double, lo: Double, forzar: Boolean, manual: Boolean = false) {
         trabajo?.cancel()
-        trabajo = lifecycleScope.launch { consultarAhora(la, lo, forzar) }
+        trabajo = lifecycleScope.launch { consultarAhora(la, lo, forzar, manual) }
     }
 
-    private suspend fun consultarAhora(la: Double, lo: Double, forzar: Boolean) {
+    /**
+     * forzar = descargar de nuevo; si no, reutiliza lo descargado (por ejemplo al cambiar el radio).
+     * manual = lo pidió el usuario: se avisa el resultado aunque el ENRE no haya publicado datos nuevos.
+     */
+    private suspend fun consultarAhora(la: Double, lo: Double, forzar: Boolean, manual: Boolean = false) {
         lat = la; lon = lo
         // La empresa de cada servicio sale de la ubicación; no depende de que responda el ENRE
         mostrarZona(zonas.zona(la, lo))
         try {
             var d = datos
-            // Los datos del ENRE cambian cada 5 minutos: se reutilizan si tienen menos de 1 minuto
-            if (d == null || forzar && System.currentTimeMillis() - datosHora > 60_000) {
+            val horaAnterior = d?.let { horaEnre(it) }
+            if (d == null || forzar) {
                 cargando(true, "Consultando cortes del ENRE…")
                 d = Red.descargar()
                 datos = d
                 datosHora = System.currentTimeMillis()
+                if (manual) {
+                    val nueva = horaEnre(d)
+                    val msg = when {
+                        nueva == null -> "Datos actualizados"
+                        horaAnterior == null || nueva != horaAnterior -> "Datos actualizados: el ENRE publicó a las $nueva hs"
+                        else -> "Sin novedades: el ENRE todavía no publicó datos nuevos (lo hace cada 5 minutos aprox.). Último: $nueva hs"
+                    }
+                    Snackbar.make(b.root, msg, Snackbar.LENGTH_LONG).show()
+                }
             }
             val r = Analisis.analizar(la, lo, radioKm, d.mapa, d.tablas, d.mapa.obtenido)
             Estado.reporte = r
@@ -136,6 +153,7 @@ class MainActivity : AppCompatActivity() {
             throw e
         } catch (e: Exception) {
             cargando(false)
+            if (manual) Snackbar.make(b.root, "No se pudo actualizar. Revisá la conexión.", Snackbar.LENGTH_LONG).show()
             mostrarEstado("No se pudieron descargar los datos del ENRE. Revisá la conexión y deslizá hacia abajo para reintentar.\n(${e.message})")
         }
     }
@@ -251,10 +269,11 @@ class MainActivity : AppCompatActivity() {
         total(Empresa.EDENOR, b.totalEdenor, b.detalleEdenor)
         total(Empresa.EDESUR, b.totalEdesur, b.detalleEdesur)
         val hora = r.tablas.values.map { it.ultimaActualizacion }.firstOrNull { it.isNotBlank() }
+        val consultado = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale("es", "AR")).format(java.util.Date(datosHora))
         b.actualizado.text = when {
-            hora != null -> "Información del ENRE actualizada a las $hora hs"
-            r.obtenido.isNotBlank() -> "Información del ENRE: ${r.obtenido}"
-            else -> ""
+            hora != null -> "Datos publicados por el ENRE a las $hora hs · consultados a las $consultado"
+            r.obtenido.isNotBlank() -> "Datos del ENRE: ${r.obtenido} · consultados a las $consultado"
+            else -> "Consultados a las $consultado"
         }
 
         // Contadores (al tocarlos se abre el listado)
@@ -288,6 +307,11 @@ class MainActivity : AppCompatActivity() {
             r.programadosComunicado.forEach { (e, c) -> b.listaProgramados.addView(items.programado(b.listaProgramados, e, c)) }
         }
     }
+
+    /** Hora en que el ENRE publicó los datos (la de las tablas, o la del mapa si faltan). */
+    private fun horaEnre(d: Red.Datos): String? =
+        d.tablas.values.map { it.ultimaActualizacion }.firstOrNull { it.isNotBlank() }
+            ?: Regex("""(\d{1,2}:\d{2})""").find(d.mapa.obtenido)?.value
 
     private fun abrirGrafico() =
         WebActivity.abrirUrls(this, "Gráfico de cortes ENRE", Red.GRAFICO, horizontal = true)
