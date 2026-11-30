@@ -5,18 +5,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
-import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import ar.cortesenre.databinding.ActivityMainBinding
-import ar.cortesenre.databinding.ItemCorteBinding
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -24,6 +22,7 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
+    private val items by lazy { Items(this) }
     private val prefs by lazy { getSharedPreferences("cortes", MODE_PRIVATE) }
 
     private var lat: Double? = null
@@ -93,8 +92,8 @@ class MainActivity : AppCompatActivity() {
             if (la != null && lo != null) consultar(la, lo, forzar = false)
         }
         b.swipe.setOnRefreshListener { refrescar() }
-        b.verGrafico.setOnClickListener { abrirGrafico() }
-        b.verMapa.setOnClickListener { abrirMapa(null, null) }
+        b.cardFallas.setOnClickListener { if (Estado.reporte != null) ListaActivity.abrir(this, ListaActivity.FALLAS) }
+        b.cardCercanos.setOnClickListener { if (Estado.reporte != null) ListaActivity.abrir(this, ListaActivity.CERCANOS) }
 
         // Arranque: repetir la última consulta
         if (savedInstanceState == null) {
@@ -269,121 +268,36 @@ class MainActivity : AppCompatActivity() {
             else -> ""
         }
 
-        // Fallas importantes
-        b.listaFallas.removeAllViews()
-        if (r.fallas.isEmpty()) {
-            vacio(b.listaFallas, "No hay fallas importantes reportadas en este momento.")
-        } else {
-            r.fallas.take(12).forEach { f -> b.listaFallas.addView(itemFalla(f)) }
-        }
+        // Contadores (al tocarlos se abre el listado)
+        val rojo = ContextCompat.getColor(this, R.color.falla)
         val cercanas = r.fallas.count { it.cercana }
-        b.tituloFallas.text = if (cercanas > 0)
-            "⚠ Fallas importantes ($cercanas cerca tuyo)" else "Fallas importantes"
-
-        // Cortes cercanos
-        val km = if (r.radioKm % 1.0 == 0.0) r.radioKm.toInt().toString() else r.radioKm.toString()
-        val usuarios = r.cercanos.sumOf { it.usuariosEnRadio }
-        b.tituloCercanos.text = if (r.cercanos.isEmpty()) "Cortes a menos de $km km"
-        else "Cortes a menos de $km km: ${r.cercanos.size} (${Analisis.fmt(usuarios)} usuarios)"
-        b.listaCercanos.removeAllViews()
-        if (r.cercanos.isEmpty()) {
-            vacio(b.listaCercanos, "✓ No hay cortes reportados a menos de $km km de esta ubicación.")
-        } else {
-            r.cercanos.forEach { g -> b.listaCercanos.addView(itemCercano(g)) }
+        b.numFallas.text = r.fallas.size.toString()
+        b.tituloFallas.text = if (r.fallas.size == 1) "Falla importante" else "Fallas importantes"
+        b.detalleFallas.text = when {
+            cercanas > 0 -> "⚠ $cercanas cerca tuyo (< ${Analisis.RADIO_FALLA_CERCANA_KM.toInt()} km)"
+            r.fallas.isEmpty() -> "Sin fallas reportadas"
+            else -> "Ninguna cerca tuyo"
         }
+        val colorNeutro = MaterialColors.getColor(b.numFallas, com.google.android.material.R.attr.colorOnSurface)
+        val colorSecundario = MaterialColors.getColor(b.numFallas, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        b.numFallas.setTextColor(if (r.fallas.isNotEmpty()) rojo else colorNeutro)
+        b.detalleFallas.setTextColor(if (cercanas > 0) rojo else colorSecundario)
+
+        val km = Analisis.fmtRadio(r.radioKm)
+        val usuarios = r.cercanos.sumOf { it.usuariosEnRadio }
+        b.numCercanos.text = r.cercanos.size.toString()
+        b.tituloCercanos.text = "Cortes a menos de $km km"
+        b.detalleCercanos.text = if (r.cercanos.isEmpty()) "✓ Sin cortes en el radio"
+        else "${Analisis.fmt(usuarios)} usuarios afectados"
+        b.detalleCercanos.setTextColor(colorSecundario)
 
         // Programados por comunicado y preventivos
         b.listaProgramados.removeAllViews()
         if (r.programadosComunicado.isEmpty()) {
-            vacio(b.listaProgramados, "No hay cortes programados por comunicado ni preventivos informados.")
+            items.vacio(b.listaProgramados, "No hay cortes programados por comunicado ni preventivos informados.")
         } else {
-            r.programadosComunicado.forEach { (e, c) -> b.listaProgramados.addView(itemProgramado(e, c)) }
+            r.programadosComunicado.forEach { (e, c) -> b.listaProgramados.addView(items.programado(b.listaProgramados, e, c)) }
         }
-    }
-
-    private fun vacio(contenedor: LinearLayout, texto: String) {
-        val tv = LayoutInflater.from(this).inflate(R.layout.item_vacio, contenedor, false) as TextView
-        tv.text = texto
-        contenedor.addView(tv)
-    }
-
-    private fun colorEmpresa(e: Empresa?) = ContextCompat.getColor(
-        this, when (e) {
-            Empresa.EDENOR -> R.color.edenor
-            Empresa.EDESUR -> R.color.edesur
-            null -> R.color.falla
-        }
-    )
-
-    private fun itemCercano(g: GrupoCercano): View {
-        val v = ItemCorteBinding.inflate(layoutInflater, b.listaCercanos, false)
-        val c = colorEmpresa(g.empresa)
-        v.barra.setBackgroundColor(c)
-        v.etiqueta.setTextColor(c)
-        v.etiqueta.text = "${g.empresa?.nombre ?: "?"} · ${g.tension.etiqueta}"
-        v.distancia.text = Analisis.fmtKm(g.distanciaKm)
-        v.titulo.text = listOf(g.localidad, g.partido).filter { it.isNotBlank() }.distinct().joinToString(" · ")
-        v.detalle.text = buildString {
-            append("${Analisis.fmt(g.usuariosEnRadio)} usuarios afectados")
-            if (g.puntosEnRadio > 1) append(" en ${g.puntosEnRadio} puntos del radio")
-            g.usuariosAlimentador?.let { if (it > g.usuariosEnRadio) append(" (${Analisis.fmt(it)} en todo el alimentador)") }
-            if (g.normalizacion.isNotBlank()) append("\nNormalización estimada: ${g.normalizacion}")
-            if (g.subestacion.isNotBlank() && g.subestacion != "S/D") append("\nSubestación ${g.subestacion}")
-            if (g.alimentador.isNotBlank()) append(" · Alim. ${g.alimentador.removePrefix("R:")}")
-        }
-        v.card.setOnClickListener { abrirMapa(g.lat, g.lon) }
-        return v.root
-    }
-
-    private fun itemFalla(f: FallaImportante): View {
-        val v = ItemCorteBinding.inflate(layoutInflater, b.listaFallas, false)
-        val rojo = ContextCompat.getColor(this, R.color.falla)
-        v.card.setCardBackgroundColor(ContextCompat.getColor(this, R.color.falla_fondo))
-        v.card.strokeColor = rojo
-        v.barra.setBackgroundColor(rojo)
-        v.etiqueta.setTextColor(rojo)
-        v.etiqueta.text = "⚠ ${f.empresa?.nombre ?: ""}" + if (f.cercana) " · CERCA TUYO" else ""
-        v.distancia.text = f.distanciaKm?.let { "a ${Analisis.fmtKm(it)}" } ?: ""
-        v.distancia.setTextColor(rojo)
-        val texto = ContextCompat.getColor(this, R.color.falla_texto)
-        v.titulo.text = f.titulo
-        v.titulo.setTextColor(texto)
-        v.detalle.text = f.detalle
-        v.detalle.setTextColor(texto)
-        if (f.lat != null && f.lon != null) v.card.setOnClickListener { abrirMapa(f.lat, f.lon) }
-        return v.root
-    }
-
-    private fun itemProgramado(e: Empresa, c: CorteTabla): View {
-        val v = ItemCorteBinding.inflate(layoutInflater, b.listaProgramados, false)
-        val col = colorEmpresa(e)
-        v.barra.setBackgroundColor(col)
-        v.etiqueta.setTextColor(col)
-        v.etiqueta.text = "${e.nombre} · ${c.tipo.titulo}"
-        v.distancia.text = ""
-        v.titulo.text = listOf(c.localidad, c.partido).filter { it.isNotBlank() }.distinct().joinToString(" · ")
-        v.detalle.text = buildString {
-            if (c.fecha.isNotBlank()) append("Desde: ${c.fecha}\n")
-            append("${Analisis.fmt(c.usuarios)} usuarios")
-            if (c.normalizacion.isNotBlank()) append(" · Normalización: ${c.normalizacion}")
-            if (c.calles.isNotBlank()) append("\nZona: ${c.calles}")
-        }
-        return v.root
-    }
-
-    private fun abrirMapa(focoLat: Double?, focoLon: Double?) {
-        if (Estado.reporte == null) return
-        startActivity(
-            Intent(this, WebActivity::class.java)
-                .putExtra(WebActivity.EXTRA_MAPA, true)
-                .putExtra(WebActivity.EXTRA_TITULO, "Mapa de cortes")
-                .apply {
-                    if (focoLat != null && focoLon != null) {
-                        putExtra(WebActivity.EXTRA_FOCO_LAT, focoLat)
-                        putExtra(WebActivity.EXTRA_FOCO_LON, focoLon)
-                    }
-                }
-        )
     }
 
     private fun abrirGrafico() =

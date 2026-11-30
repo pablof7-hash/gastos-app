@@ -182,6 +182,10 @@ object Analisis {
 
     fun fmt(n: Int): String = "%,d".format(n).replace(',', '.')
 
+    /** 2.0 -> "2", 1.5 -> "1,5" */
+    fun fmtRadio(km: Double): String =
+        if (km % 1.0 == 0.0) km.toInt().toString() else km.toString().replace('.', ',')
+
     fun fmtKm(km: Double): String =
         if (km < 1) "${(km * 1000).toInt() / 10 * 10} m" else "%.1f km".format(km).replace('.', ',')
 }
