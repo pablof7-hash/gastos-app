@@ -35,57 +35,71 @@ object Ubicacion {
             lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
     }
 
-    /** Pide una posición actual (GPS o red). Si tarda demasiado usa la última conocida. */
+    /**
+     * Pide una posición, buscando gastar la menor batería posible:
+     * 1. Si hay una posición reciente (menos de 5 min) y suficiente para un radio de 1 a 5 km, la usa sin encender nada.
+     * 2. Si no, pide una a la red (wifi/antenas), que consume muy poco (hasta 8 s).
+     * 3. Solo si la red no da una posición útil enciende el GPS, por un máximo de 15 s, y lo apaga apenas obtiene una.
+     */
     @SuppressLint("MissingPermission")
     suspend fun actual(ctx: Context): Location? {
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val proveedores = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-            .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
-        val ultima = proveedores.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+        fun activo(p: String) = runCatching { lm.isProviderEnabled(p) }.getOrDefault(false)
+        val ultima = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+            .filter { activo(it) }
+            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }
-        if (proveedores.isEmpty()) return ultima
-        // Una posición de hace menos de 2 minutos y precisa sirve sin esperar
-        if (ultima != null && System.currentTimeMillis() - ultima.time < 120_000 && ultima.accuracy < 150) return ultima
+        if (ultima != null && System.currentTimeMillis() - ultima.time < 5 * 60_000 && ultima.accuracy <= PRECISION_UTIL) return ultima
 
-        val nueva = withTimeoutOrNull(25_000) {
+        var mejor: Location? = ultima
+        if (activo(LocationManager.NETWORK_PROVIDER)) {
+            val red = pedir(ctx, lm, LocationManager.NETWORK_PROVIDER, 8_000)
+            if (red != null && red.accuracy <= PRECISION_UTIL) return red
+            if (red != null) mejor = red
+        }
+        if (activo(LocationManager.GPS_PROVIDER)) {
+            pedir(ctx, lm, LocationManager.GPS_PROVIDER, 15_000)?.let { return it }
+        }
+        return mejor
+    }
+
+    /** Precisión suficiente (en metros) para buscar cortes en un radio de 1 a 5 km. */
+    private const val PRECISION_UTIL = 500f
+
+    /** Una sola posición de un proveedor; se cancela (y deja de consumir) al recibirla o al vencer el tiempo. */
+    @SuppressLint("MissingPermission")
+    private suspend fun pedir(ctx: Context, lm: LocationManager, proveedor: String, maxMs: Long): Location? =
+        withTimeoutOrNull(maxMs) {
             suspendCancellableCoroutine<Location?> { cont ->
-                var pendientes = proveedores.size
                 val cancel = CancellationSignal()
-                val listeners = mutableListOf<LocationListener>()
+                var listener: LocationListener? = null
+                fun terminar() {
+                    cancel.cancel()
+                    listener?.let { lm.removeUpdates(it) }
+                }
+                cont.invokeOnCancellation { terminar() }
                 fun recibir(l: Location?) {
                     if (!cont.isActive) return
-                    pendientes--
-                    if (l != null || pendientes == 0) {
-                        cancel.cancel()
-                        listeners.forEach { lm.removeUpdates(it) }
-                        cont.resume(l)
-                    }
+                    terminar()
+                    cont.resume(l)
                 }
-                cont.invokeOnCancellation {
-                    cancel.cancel()
-                    listeners.forEach { lm.removeUpdates(it) }
-                }
-                for (p in proveedores) {
-                    if (Build.VERSION.SDK_INT >= 30) {
-                        lm.getCurrentLocation(p, cancel, ctx.mainExecutor) { recibir(it) }
-                    } else {
-                        // En Android < 11 estos métodos no tienen implementación por defecto
-                        val l = object : LocationListener {
-                            override fun onLocationChanged(location: Location) = recibir(location)
-                            override fun onProviderEnabled(provider: String) {}
-                            override fun onProviderDisabled(provider: String) {}
-                            @Deprecated("Deprecated in Java")
-                            override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
-                        }
-                        listeners += l
-                        @Suppress("DEPRECATION")
-                        lm.requestSingleUpdate(p, l, Looper.getMainLooper())
+                if (Build.VERSION.SDK_INT >= 30) {
+                    lm.getCurrentLocation(proveedor, cancel, ctx.mainExecutor) { recibir(it) }
+                } else {
+                    // En Android < 11 estos métodos no tienen implementación por defecto
+                    val l = object : LocationListener {
+                        override fun onLocationChanged(location: Location) = recibir(location)
+                        override fun onProviderEnabled(provider: String) {}
+                        override fun onProviderDisabled(provider: String) {}
+                        @Deprecated("Deprecated in Java")
+                        override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
                     }
+                    listener = l
+                    @Suppress("DEPRECATION")
+                    lm.requestSingleUpdate(proveedor, l, Looper.getMainLooper())
                 }
             }
         }
-        return nueva ?: ultima
-    }
 
     /** Convierte una dirección escrita en coordenadas (Geocoder del teléfono y, si falla, OpenStreetMap). */
     suspend fun buscarDireccion(ctx: Context, texto: String): Lugar? = withContext(Dispatchers.IO) {

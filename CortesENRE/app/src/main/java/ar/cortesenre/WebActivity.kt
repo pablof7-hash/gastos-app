@@ -156,7 +156,23 @@ class WebActivity : AppCompatActivity() {
         return o.toString()
     }
 
+    // Al salir de la pantalla (otra app, pantalla apagada) la página deja de ejecutar código:
+    // así un mapa o un gráfico abierto no gasta batería en segundo plano.
+    override fun onPause() {
+        b.web.onPause()
+        b.web.pauseTimers()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        b.web.resumeTimers()
+        b.web.onResume()
+    }
+
     override fun onDestroy() {
+        b.web.stopLoading()
+        (b.web.parent as? android.view.ViewGroup)?.removeView(b.web)
         b.web.destroy()
         super.onDestroy()
     }

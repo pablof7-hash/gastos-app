@@ -9,7 +9,9 @@ import androidx.lifecycle.lifecycleScope
 import ar.cortesenre.databinding.ActivityMainBinding
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /** Servicios (luz, agua y gas) de la ubicación elegida en la pantalla de inicio. */
@@ -23,13 +25,18 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
     private val items by lazy { Items(this) }
-    private val zonas by lazy { Zonas(assets.open("areas.json").bufferedReader().use { it.readText() }) }
+    private val zonas get() = Estado.zonas(this)
     private val prefs by lazy { getSharedPreferences("cortes", MODE_PRIVATE) }
 
     private var lat: Double? = null
     private var lon: Double? = null
-    private var datos: Red.Datos? = null
-    private var datosHora = 0L
+    // Se guardan fuera de la pantalla para no descargar todo de nuevo al girar el teléfono
+    private var datos: Red.Datos?
+        get() = Estado.datos
+        set(v) { Estado.datos = v }
+    private var datosHora: Long
+        get() = Estado.datosHora
+        set(v) { Estado.datosHora = v }
     private var trabajo: Job? = null
 
     private val radioKm: Double
@@ -100,9 +107,16 @@ class MainActivity : AppCompatActivity() {
         val la = intent.getDoubleExtra(EXTRA_LAT, Double.NaN)
         val lo = intent.getDoubleExtra(EXTRA_LON, Double.NaN)
         if (la.isNaN() || lo.isNaN()) { finish(); return }
-        Estado.reporte = null  // no mostrar datos de una dirección anterior
         mostrarLugar(intent.getStringExtra(EXTRA_LUGAR).orEmpty())
-        consultar(la, lo, forzar = true)
+        // Única descarga automática: al llegar desde la búsqueda de la dirección.
+        // Si la pantalla se recrea (por ejemplo al girar el teléfono) se reutilizan los datos ya descargados.
+        // Después, los datos solo se actualizan con el botón Actualizar o deslizando hacia abajo.
+        if (savedInstanceState == null || datos == null) {
+            Estado.reporte = null  // no mostrar datos de una dirección anterior
+            consultar(la, lo, forzar = true)
+        } else {
+            consultar(la, lo, forzar = false)
+        }
     }
 
 
@@ -126,7 +140,7 @@ class MainActivity : AppCompatActivity() {
     private suspend fun consultarAhora(la: Double, lo: Double, forzar: Boolean, manual: Boolean = false) {
         lat = la; lon = lo
         // La empresa de cada servicio sale de la ubicación; no depende de que responda el ENRE
-        mostrarZona(zonas.zona(la, lo))
+        mostrarZona(withContext(Dispatchers.Default) { zonas.zona(la, lo) })
         try {
             var d = datos
             val horaAnterior = d?.let { horaEnre(it) }
@@ -145,7 +159,8 @@ class MainActivity : AppCompatActivity() {
                     Snackbar.make(b.root, msg, Snackbar.LENGTH_LONG).show()
                 }
             }
-            val r = Analisis.analizar(la, lo, radioKm, d.mapa, d.tablas, d.mapa.obtenido)
+            val radio = radioKm
+            val r = withContext(Dispatchers.Default) { Analisis.analizar(la, lo, radio, d.mapa, d.tablas, d.mapa.obtenido) }
             Estado.reporte = r
             cargando(false)
             mostrar(r)
@@ -320,4 +335,12 @@ class MainActivity : AppCompatActivity() {
 /** Último reporte, compartido con la pantalla del mapa. */
 object Estado {
     var reporte: Reporte? = null
+    var datos: Red.Datos? = null
+    var datosHora = 0L
+
+    private var zonas: Zonas? = null
+
+    /** Las áreas de concesión se leen una sola vez por ejecución de la app. */
+    fun zonas(ctx: android.content.Context): Zonas =
+        zonas ?: Zonas(ctx.assets.open("areas.json").bufferedReader().use { it.readText() }).also { zonas = it }
 }
