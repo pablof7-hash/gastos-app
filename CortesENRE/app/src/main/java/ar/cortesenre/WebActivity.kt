@@ -97,7 +97,10 @@ class WebActivity : AppCompatActivity() {
         })
 
         if (esMapa) {
-            b.web.loadUrl("file:///android_asset/mapa.html")
+            // Se carga con una URL base https para que los pedidos a OpenStreetMap lleven un Referer,
+            // como pide su política de uso de mosaicos
+            val html = assets.open("mapa.html").bufferedReader().use { it.readText() }
+            b.web.loadDataWithBaseURL("https://ar.cortesenre.app/mapa", html, "text/html", "utf-8", null)
         } else {
             urls = intent.getStringArrayExtra(EXTRA_URLS)?.toList().orEmpty()
             cargar()

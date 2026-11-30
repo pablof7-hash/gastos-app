@@ -38,9 +38,10 @@ function render(r) {
   }
   if (!r) return;
   var mapa = L.map('mapa', { zoomControl: true });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
-    attribution: '&copy; OpenStreetMap &copy; CARTO · Datos: ENRE'
+  // Mosaicos de OpenStreetMap (sin API key; CARTO pasó a exigirla)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Datos: ENRE'
   }).addTo(mapa);
 
   var circulo = L.circle([r.lat, r.lon], {
