@@ -1,27 +1,27 @@
 <resources>
-    <bool name="light_bars">true</bool>
-    <color name="md_primary">#1B5FAE</color>
-    <color name="md_on_primary">#FFFFFF</color>
-    <color name="md_primary_container">#D6E3FF</color>
-    <color name="md_on_primary_container">#001B3E</color>
-    <color name="md_secondary">#555F71</color>
-    <color name="md_on_secondary">#FFFFFF</color>
-    <color name="md_secondary_container">#D9E3F8</color>
-    <color name="md_on_secondary_container">#121C2B</color>
-    <color name="md_tertiary_container">#F7D8FF</color>
-    <color name="md_on_tertiary_container">#27132F</color>
-    <color name="md_surface">#F9F9FF</color>
-    <color name="md_on_surface">#191C20</color>
-    <color name="md_surface_variant">#E0E2EC</color>
-    <color name="md_on_surface_variant">#44474E</color>
-    <color name="md_outline">#74777F</color>
-    <color name="md_outline_variant">#C4C6D0</color>
-    <color name="md_surface_container_lowest">#FFFFFF</color>
-    <color name="md_surface_container_low">#F3F3FA</color>
-    <color name="md_surface_container">#EDEDF4</color>
-    <color name="md_surface_container_high">#E7E8EE</color>
-    <color name="md_surface_container_highest">#E2E2E9</color>
-    <!-- Estado del gasto: siempre acompañado de ícono distinto y texto -->
-    <color name="estado_informado">#2E7D32</color>
-    <color name="estado_pendiente">#C62828</color>
+    <!-- Tema oscuro fijo: fondo negro puro (en pantallas OLED esos píxeles quedan apagados) -->
+    <bool name="light_bars">false</bool>
+    <color name="md_primary">#A9C7FF</color>
+    <color name="md_on_primary">#003063</color>
+    <color name="md_primary_container">#00468C</color>
+    <color name="md_on_primary_container">#D6E3FF</color>
+    <color name="md_secondary">#BDC7DC</color>
+    <color name="md_on_secondary">#273141</color>
+    <color name="md_secondary_container">#3E4759</color>
+    <color name="md_on_secondary_container">#D9E3F8</color>
+    <color name="md_tertiary_container">#553F5D</color>
+    <color name="md_on_tertiary_container">#F7D8FF</color>
+    <color name="md_surface">#000000</color>
+    <color name="md_on_surface">#E2E2E9</color>
+    <color name="md_surface_variant">#44474E</color>
+    <color name="md_on_surface_variant">#C4C6D0</color>
+    <color name="md_outline">#8E9099</color>
+    <color name="md_outline_variant">#44474E</color>
+    <color name="md_surface_container_lowest">#0C0E13</color>
+    <color name="md_surface_container_low">#191C20</color>
+    <color name="md_surface_container">#1D2024</color>
+    <color name="md_surface_container_high">#282A2F</color>
+    <color name="md_surface_container_highest">#33353A</color>
+    <color name="estado_informado">#81C995</color>
+    <color name="estado_pendiente">#F28B82</color>
 </resources>

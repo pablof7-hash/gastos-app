@@ -1,7 +1,6 @@
 <resources>
-    <!-- Esquema Material 3 a partir de un azul semilla. En Android 12+ se reemplaza
-         por los colores dinámicos del fondo de pantalla (ver App.kt). -->
-    <style name="Base.Theme.TicketOCR" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Tema oscuro fijo (no depende del modo del teléfono ni de los colores del fondo de pantalla) -->
+    <style name="Base.Theme.TicketOCR" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/md_primary</item>
         <item name="colorOnPrimary">@color/md_on_primary</item>
         <item name="colorPrimaryContainer">@color/md_primary_container</item>
@@ -13,6 +12,7 @@
         <item name="colorTertiaryContainer">@color/md_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/md_on_tertiary_container</item>
         <item name="android:colorBackground">@color/md_surface</item>
+        <item name="android:windowBackground">@color/md_surface</item>
         <item name="colorSurface">@color/md_surface</item>
         <item name="colorOnSurface">@color/md_on_surface</item>
         <item name="colorSurfaceVariant">@color/md_surface_variant</item>
