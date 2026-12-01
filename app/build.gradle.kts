@@ -15,14 +15,14 @@ android {
         applicationId = "ar.ticketocr"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "0.7"
-        // Limitar a ABIs de teléfonos reales para achicar el APK
+        versionCode = 8
+        versionName = "0.8"
+        // Solo 64 bits (celulares actuales; los Samsung desde el S23 ya no ejecutan apps de 32 bits)
         // Fecha y hora del build, para "Acerca de"
         val buildDate = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"))
             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += listOf("arm64-v8a") }
         // Solo textos en español (quita las traducciones de las bibliotecas)
         resourceConfigurations += listOf("es")
     }
