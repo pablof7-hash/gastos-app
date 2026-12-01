@@ -1,45 +1,45 @@
 <resources>
-    <bool name="light_bars">true</bool>
-    <!-- Base (maqueta "Servicios") -->
-    <color name="fondo">#F4F5F7</color>
+    <!-- Tema oscuro fijo (v2.3): fondo negro puro, que en pantallas OLED apaga esos píxeles y baja consumo y temperatura -->
+    <color name="fondo">#000000</color>
+    <color name="superficie">#16191E</color>
     <color name="blanco">#FFFFFF</color>
-    <color name="tinta">#15181E</color>
-    <color name="texto2">#4A515C</color>
-    <color name="texto3">#5A6270</color>
-    <color name="texto4">#8A919C</color>
-    <color name="linea">#E3E6EA</color>
-    <color name="primario">#1B5FAE</color>
+    <color name="tinta">#E8EAED</color>
+    <color name="texto2">#B4BAC4</color>
+    <color name="texto3">#A0A7B2</color>
+    <color name="texto4">#7D8590</color>
+    <color name="primario">#3D7FD6</color>
     <!-- Luz -->
-    <color name="luz_indicador">#FFE08A</color>
-    <color name="luz_icono">#5C3D00</color>
-    <color name="luz_fondo">#FFF4D6</color>
+    <color name="luz_indicador">#5C4A12</color>
+    <color name="luz_icono">#FFD666</color>
+    <color name="luz_badge">#A87600</color>
+    <color name="luz_fondo">#2B2410</color>
     <!-- Agua -->
-    <color name="agua_indicador">#CFE2FB</color>
-    <color name="agua_fondo">#E3EEFC</color>
-    <color name="agua_badge">#1B5FAE</color>
-    <color name="agua_titulo">#0E3566</color>
-    <color name="agua_texto">#23466F</color>
+    <color name="agua_indicador">#1C3A5E</color>
+    <color name="agua_fondo">#12233A</color>
+    <color name="agua_badge">#3D7FD6</color>
+    <color name="agua_titulo">#CFE2FB</color>
+    <color name="agua_texto">#A9C6EA</color>
     <!-- Gas -->
-    <color name="gas_indicador">#FBD3B8</color>
-    <color name="gas_fondo">#FDEBDD</color>
-    <color name="gas_badge">#B84A0B</color>
-    <color name="gas_titulo">#5A2306</color>
-    <color name="gas_texto">#6E3412</color>
+    <color name="gas_indicador">#5A2E12</color>
+    <color name="gas_fondo">#2E1A0E</color>
+    <color name="gas_badge">#C8581A</color>
+    <color name="gas_titulo">#FBD3B8</color>
+    <color name="gas_texto">#E8B896</color>
     <!-- Estados -->
-    <color name="falla">#C62828</color>
-    <color name="falla_fondo">#FDECEA</color>
-    <color name="falla_texto">#5F1412</color>
-    <color name="falla_texto2">#6B2420</color>
-    <color name="ok_fondo">#E3F1E4</color>
+    <color name="falla">#E5534B</color>
+    <color name="falla_fondo">#3A1514</color>
+    <color name="falla_texto">#FDD7D4</color>
+    <color name="falla_texto2">#F2B8B3</color>
+    <color name="ok_fondo">#132A16</color>
     <color name="ok_badge">#2E7D32</color>
-    <color name="ok_titulo">#1E4620</color>
-    <color name="ok_texto">#1E5E22</color>
+    <color name="ok_titulo">#C8E6C9</color>
+    <color name="ok_texto">#A5D6A7</color>
     <!-- Distribuidoras -->
-    <color name="edenor">#1565C0</color>
-    <color name="edesur">#2E7D32</color>
+    <color name="edenor">#5C9DED</color>
+    <color name="edesur">#5CB860</color>
     <!-- Botones de contacto -->
-    <color name="tel_fondo">#EEF3FB</color>
-    <color name="wa_fondo">#E7F6EC</color>
-    <color name="wa_icono">#1E7A3C</color>
-    <color name="segmento_fondo">#E3E6EA</color>
+    <color name="tel_fondo">#1A2738</color>
+    <color name="wa_fondo">#15291C</color>
+    <color name="wa_icono">#5CC77E</color>
+    <color name="segmento_fondo">#22262D</color>
 </resources>

@@ -1,5 +1,5 @@
 <resources>
-    <!-- Chips del radio de búsqueda: siempre con recuadro; el elegido en blanco con letra negra -->
+    <!-- Chips del radio de búsqueda: siempre con recuadro; el elegido claro con letra negra -->
     <style name="Chip.Radio" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_fondo</item>
         <item name="android:textColor">@color/chip_texto</item>
@@ -11,9 +11,9 @@
         <item name="shapeAppearance">@style/Forma.12</item>
     </style>
 
-    <!-- Tarjeta blanca, sin borde ni sombra, bien redondeada -->
+    <!-- Tarjeta oscura, sin borde ni sombra, bien redondeada -->
     <style name="Tarjeta" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/blanco</item>
+        <item name="cardBackgroundColor">@color/superficie</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">0dp</item>
         <item name="shapeAppearance">@style/Forma.24</item>
@@ -61,6 +61,6 @@
         <item name="backgroundTint">@color/segmento_fondo_sel</item>
         <item name="android:textColor">@color/segmento_texto</item>
         <item name="iconTint">@color/segmento_texto</item>
-        <item name="rippleColor">#14000000</item>
+        <item name="rippleColor">#1FFFFFFF</item>
     </style>
 </resources>

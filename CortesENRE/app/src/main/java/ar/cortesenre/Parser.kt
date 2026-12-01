@@ -24,7 +24,7 @@ object Parser {
     private val OBTENIDO = Regex("""Informaci[oó]n obtenida el d[ií]a\s*([^<`"]+?)\s*</span>""")
 
     fun parsearMapa(js: String): DatosMapa {
-        val texto = js.removePrefix("﻿")
+        val texto = js.removePrefix("\uFEFF")
         val inicio = texto.indexOf("addressPoints").let { if (it < 0) 0 else it }
         val puntos = PUNTO.findAll(texto, inicio).mapNotNull { m ->
             val lat = m.groupValues[1].toDoubleOrNull() ?: return@mapNotNull null
@@ -77,7 +77,7 @@ object Parser {
     }
 
     fun parsearTabla(js: String): TablaEmpresa? {
-        val texto = js.removePrefix("﻿")
+        val texto = js.removePrefix("\uFEFF")
         val ini = texto.indexOf('{')
         val fin = texto.lastIndexOf('}')
         if (ini < 0 || fin <= ini) return null

@@ -26,7 +26,7 @@ enum class Estilo(
     @ColorRes val texto: Int,
     @DrawableRes val icono: Int
 ) {
-    LUZ(R.color.luz_fondo, R.color.luz_icono, R.color.luz_icono, R.color.luz_icono, R.drawable.ic_bolt),
+    LUZ(R.color.luz_fondo, R.color.luz_badge, R.color.luz_icono, R.color.luz_icono, R.drawable.ic_bolt),
     LUZ_CORTES(R.color.falla_fondo, R.color.falla, R.color.falla_texto, R.color.falla_texto2, R.drawable.ic_bolt),
     LUZ_OK(R.color.ok_fondo, R.color.ok_badge, R.color.ok_titulo, R.color.ok_texto, R.drawable.ic_bolt),
     AGUA(R.color.agua_fondo, R.color.agua_badge, R.color.agua_titulo, R.color.agua_texto, R.drawable.ic_water),

@@ -1,16 +1,16 @@
 <resources>
-    <style name="Theme.CortesENRE" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.CortesENRE" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/primario</item>
         <item name="colorOnPrimary">@color/blanco</item>
-        <item name="colorSurface">@color/blanco</item>
+        <item name="colorSurface">@color/superficie</item>
         <item name="colorOnSurface">@color/tinta</item>
         <item name="colorOnSurfaceVariant">@color/texto2</item>
         <item name="android:colorBackground">@color/fondo</item>
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:statusBarColor">@color/fondo</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/blanco</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/superficie</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="materialCardViewStyle">@style/Tarjeta</item>
     </style>
 </resources>

@@ -55,7 +55,7 @@ object Red {
             c.setRequestProperty("Cache-Control", "no-cache")
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode} en $url")
-            return c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8).removePrefix("﻿")
+            return c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8).removePrefix("\uFEFF")
         } finally {
             c.disconnect()
         }
