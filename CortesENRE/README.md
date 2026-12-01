@@ -10,4 +10,6 @@ App no oficial con el estado de la luz, el agua y el gas en el AMBA. Primero se 
 
 Fuentes: `cortes.enre.gov.ar/mapacortes/datos/Datos_PaginaWeb.js`, `cortes.enre.gov.ar/paginacorte/js/data_EDN.js` / `data_EDS.js`, `cortes.enre.gov.ar/UFS/index.html` (con `www.enre.gov.ar` como respaldo).
 
-Build: `./gradlew assembleDebug`
+Interfaz (v2.0): pantalla de inicio con dirección o GPS y consultas recientes; pantalla de servicios con barra inferior Luz · Agua · Gas, una tarjeta de resumen por servicio y botones grandes de llamada y WhatsApp.
+
+Build (versión publicada, optimizada con R8, ~1,6 MB): `./gradlew assembleRelease`

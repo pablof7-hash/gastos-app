@@ -1,8 +1,45 @@
 <resources>
     <bool name="light_bars">true</bool>
-    <color name="edenor">#1565C0</color>
-    <color name="edesur">#2E7D32</color>
+    <!-- Base (maqueta "Servicios") -->
+    <color name="fondo">#F4F5F7</color>
+    <color name="blanco">#FFFFFF</color>
+    <color name="tinta">#15181E</color>
+    <color name="texto2">#4A515C</color>
+    <color name="texto3">#5A6270</color>
+    <color name="texto4">#8A919C</color>
+    <color name="linea">#E3E6EA</color>
+    <color name="primario">#1B5FAE</color>
+    <!-- Luz -->
+    <color name="luz_indicador">#FFE08A</color>
+    <color name="luz_icono">#5C3D00</color>
+    <color name="luz_fondo">#FFF4D6</color>
+    <!-- Agua -->
+    <color name="agua_indicador">#CFE2FB</color>
+    <color name="agua_fondo">#E3EEFC</color>
+    <color name="agua_badge">#1B5FAE</color>
+    <color name="agua_titulo">#0E3566</color>
+    <color name="agua_texto">#23466F</color>
+    <!-- Gas -->
+    <color name="gas_indicador">#FBD3B8</color>
+    <color name="gas_fondo">#FDEBDD</color>
+    <color name="gas_badge">#B84A0B</color>
+    <color name="gas_titulo">#5A2306</color>
+    <color name="gas_texto">#6E3412</color>
+    <!-- Estados -->
     <color name="falla">#C62828</color>
     <color name="falla_fondo">#FDECEA</color>
     <color name="falla_texto">#5F1412</color>
+    <color name="falla_texto2">#6B2420</color>
+    <color name="ok_fondo">#E3F1E4</color>
+    <color name="ok_badge">#2E7D32</color>
+    <color name="ok_titulo">#1E4620</color>
+    <color name="ok_texto">#1E5E22</color>
+    <!-- Distribuidoras -->
+    <color name="edenor">#1565C0</color>
+    <color name="edesur">#2E7D32</color>
+    <!-- Botones de contacto -->
+    <color name="tel_fondo">#EEF3FB</color>
+    <color name="wa_fondo">#E7F6EC</color>
+    <color name="wa_icono">#1E7A3C</color>
+    <color name="segmento_fondo">#E3E6EA</color>
 </resources>

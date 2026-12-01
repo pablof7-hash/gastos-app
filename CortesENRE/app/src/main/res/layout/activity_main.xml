@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/fondo"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -10,23 +11,17 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="@color/fondo"
         app:menu="@menu/main"
+        app:navigationContentDescription="Volver a la dirección"
         app:navigationIcon="@drawable/ic_arrow_back"
-                app:title="@string/app_name" />
-                <com.google.android.material.tabs.TabLayout
-                    android:id="@+id/tabs"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                                        android:background="@android:color/transparent"
-                    app:tabGravity="fill"
-                    app:tabInlineLabel="true"
-                    app:tabMode="fixed" />
-
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipe"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
@@ -36,15 +31,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="20dp">
 
+                <!-- Dirección consultada -->
                 <TextView
                     android:id="@+id/lugar"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:drawablePadding="6dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:background="@drawable/bg_pildora"
+                    android:drawablePadding="8dp"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="2"
+                    android:paddingStart="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="8dp"
+                    android:textColor="@color/texto2"
+                    android:textSize="13sp" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/progreso"
@@ -58,124 +64,136 @@
                     android:id="@+id/estado"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:layout_marginTop="10dp"
+                    android:textSize="14sp"
                     android:visibility="gone" />
 
+                <!-- ===== LUZ ===== -->
                 <LinearLayout
                     android:id="@+id/panelLuz"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                <LinearLayout
-                    android:id="@+id/resultados"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
+                    <include
+                        android:id="@+id/heroLuz"
+                        layout="@layout/view_hero" />
 
-                    <!-- Resumen general -->
+                    <LinearLayout
+                        android:id="@+id/resultados"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="14dp"
+                        android:baselineAligned="false"
                         android:orientation="horizontal">
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/cardEdenor"
-                            style="?attr/materialCardViewOutlinedStyle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
+                            android:layout_marginEnd="5dp"
                             android:layout_weight="1">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
-                                android:padding="12dp">
+                                android:padding="16dp">
 
                                 <TextView
+                                    android:id="@+id/etiquetaEdenor"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:letterSpacing="0.05"
                                     android:text="EDENOR"
-                                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="@color/edenor" />
-
-                                <TextView
-                                    android:id="@+id/totalEdenor"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                                    android:textColor="@color/edenor"
+                                    android:textSize="12sp"
                                     android:textStyle="bold" />
 
                                 <TextView
-                                    android:id="@+id/detalleEdenor"
+                                    android:id="@+id/totalEdenor"
+                                    style="@style/Texto.Titular"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceBodySmall"
-                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                                    android:layout_marginTop="2dp"
+                                    android:textSize="30sp" />
+
+                                <TextView
+                                    android:id="@+id/detalleEdenor"
+                                    style="@style/Texto.Etiqueta"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/cardEdesur"
-                            style="?attr/materialCardViewOutlinedStyle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
+                            android:layout_marginStart="5dp"
                             android:layout_weight="1">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
-                                android:padding="12dp">
+                                android:padding="16dp">
 
                                 <TextView
+                                    android:id="@+id/etiquetaEdesur"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:letterSpacing="0.05"
                                     android:text="EDESUR"
-                                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="@color/edesur" />
-
-                                <TextView
-                                    android:id="@+id/totalEdesur"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                                    android:textColor="@color/edesur"
+                                    android:textSize="12sp"
                                     android:textStyle="bold" />
 
                                 <TextView
-                                    android:id="@+id/detalleEdesur"
+                                    android:id="@+id/totalEdesur"
+                                    style="@style/Texto.Titular"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceBodySmall"
-                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                                    android:layout_marginTop="2dp"
+                                    android:textSize="30sp" />
+
+                                <TextView
+                                    android:id="@+id/detalleEdesur"
+                                    style="@style/Texto.Etiqueta"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
+
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/actualizado"
+                        style="@style/Texto.Etiqueta"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:layout_marginTop="8dp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:text="Radio de búsqueda"
-                        android:textAppearance="?attr/textAppearanceLabelLarge" />
+                        android:textColor="@color/tinta"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/radios"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         app:selectionRequired="true"
                         app:singleSelection="true">
 
@@ -202,20 +220,19 @@
                             android:text="5 km" />
                     </com.google.android.material.chip.ChipGroup>
 
-                    <!-- Contadores: al tocarlos se abre el listado correspondiente -->
+                    <!-- Contadores: al tocarlos se abre el listado -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="12dp"
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/cardFallas"
-                            style="?attr/materialCardViewFilledStyle"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
-                            android:layout_marginEnd="6dp"
+                            android:layout_marginEnd="5dp"
                             android:layout_weight="1"
                             android:clickable="true"
                             android:focusable="true">
@@ -224,44 +241,62 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
-                                android:padding="14dp">
+                                android:padding="16dp">
+
+                                <FrameLayout
+                                    android:layout_width="36dp"
+                                    android:layout_height="36dp"
+                                    android:background="@drawable/bg_redondeado"
+                                    android:backgroundTint="@color/falla_fondo">
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_gravity="center"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_warning"
+                                        app:tint="@color/falla" />
+                                </FrameLayout>
 
                                 <TextView
                                     android:id="@+id/numFallas"
+                                    style="@style/Texto.Titular"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceDisplaySmall"
-                                    android:textStyle="bold" />
+                                    android:layout_marginTop="6dp"
+                                    android:textSize="36sp" />
 
                                 <TextView
                                     android:id="@+id/tituloFallas"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+                                    android:textColor="@color/tinta"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
 
                                 <TextView
                                     android:id="@+id/detalleFallas"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:textAppearance="?attr/textAppearanceBodySmall" />
+                                    android:textSize="12sp" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="8dp"
                                     android:text="Ver listado ›"
-                                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="?attr/colorPrimary" />
+                                    android:textColor="@color/primario"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/cardCercanos"
-                            style="?attr/materialCardViewFilledStyle"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
-                            android:layout_marginStart="6dp"
+                            android:layout_marginStart="5dp"
                             android:layout_weight="1"
                             android:clickable="true"
                             android:focusable="true">
@@ -270,78 +305,81 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
-                                android:padding="14dp">
+                                android:padding="16dp">
+
+                                <FrameLayout
+                                    android:layout_width="36dp"
+                                    android:layout_height="36dp"
+                                    android:background="@drawable/bg_redondeado"
+                                    android:backgroundTint="@color/luz_fondo">
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:layout_gravity="center"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_radar"
+                                        app:tint="@color/luz_icono" />
+                                </FrameLayout>
 
                                 <TextView
                                     android:id="@+id/numCercanos"
+                                    style="@style/Texto.Titular"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceDisplaySmall"
-                                    android:textStyle="bold" />
+                                    android:layout_marginTop="6dp"
+                                    android:textSize="36sp" />
 
                                 <TextView
                                     android:id="@+id/tituloCercanos"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+                                    android:textColor="@color/tinta"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
 
                                 <TextView
                                     android:id="@+id/detalleCercanos"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:textAppearance="?attr/textAppearanceBodySmall" />
+                                    android:textSize="12sp" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="8dp"
                                     android:text="Ver listado ›"
-                                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="?attr/colorPrimary" />
+                                    android:textColor="@color/primario"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
+
                     </LinearLayout>
 
-                    <!-- Programados por comunicado / preventivos -->
-                    <TextView
-                        android:id="@+id/tituloProgramados"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="Cortes programados y preventivos"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
                     <LinearLayout
-                        android:id="@+id/listaProgramados"
+                        android:id="@+id/seccionProgramados"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical" />
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
-                        android:text="Fuente: ENRE (Ente Nacional Regulador de la Electricidad), con datos que informan las distribuidoras. Se actualiza cada 5 minutos aproximadamente. App no oficial."
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-                </LinearLayout>
+                        <TextView
+                            style="@style/Texto.Titular"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="Cortes programados y preventivos"
+                            android:textSize="16sp" />
 
-                    <TextView
-                        android:id="@+id/contactosLuzTitulo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="Contacto y emergencias"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                    <TextView
-                        android:id="@+id/contactosLuzZona"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        <LinearLayout
+                            android:id="@+id/listaProgramados"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/contactosLuz"
@@ -350,7 +388,7 @@
                         android:orientation="vertical" />
                 </LinearLayout>
 
-                <!-- Agua -->
+                <!-- ===== AGUA ===== -->
                 <LinearLayout
                     android:id="@+id/panelAgua"
                     android:layout_width="match_parent"
@@ -358,18 +396,12 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/notaAgua"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="?attr/colorSurfaceContainer"
-                        android:padding="12dp"
-                        android:text="AySA no publica un mapa de cortes por zona: no es posible listar cortes cercanos ni fallas importantes. Sí podés consultar si tu cuenta tiene un corte vigente."
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    <include
+                        android:id="@+id/heroAgua"
+                        layout="@layout/view_hero" />
 
                     <com.google.android.material.card.MaterialCardView
-                        style="?attr/materialCardViewFilledStyle"
+                        style="@style/Tarjeta.Grande"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp">
@@ -378,29 +410,35 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="20dp">
+
+                            <TextView
+                                style="@style/Texto.Titular"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="¿Tu cuenta tiene un corte?"
+                                android:textSize="18sp" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="¿Tu cuenta de AySA tiene un corte?"
-                                android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="El número de cuenta de servicio (hasta 12 dígitos) figura en tu factura. Se guarda en el teléfono para la próxima vez. En la página de AySA tocá «Buscar»."
-                                android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                android:layout_marginTop="6dp"
+                                android:lineSpacingExtra="2dp"
+                                android:text="AySA no publica un mapa de cortes. Consultá con el número de cuenta de servicio que figura en tu factura (se guarda para la próxima vez). En la página de AySA tocá «Buscar»."
+                                android:textColor="@color/texto2"
+                                android:textSize="13sp" />
 
                             <com.google.android.material.textfield.TextInputLayout
                                 android:id="@+id/cuentaAysaLayout"
-                                style="?attr/textInputOutlinedStyle"
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:layout_marginTop="12dp"
                                 android:hint="Nro. de cuenta de servicio"
+                                app:boxCornerRadiusBottomEnd="16dp"
+                                app:boxCornerRadiusBottomStart="16dp"
+                                app:boxCornerRadiusTopEnd="16dp"
+                                app:boxCornerRadiusTopStart="16dp"
                                 app:counterEnabled="true"
                                 app:counterMaxLength="12">
 
@@ -414,29 +452,15 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/consultarAysa"
+                                style="@style/Boton.Principal"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
+                                android:layout_marginTop="6dp"
+                                android:minHeight="52dp"
                                 android:text="Consultar en AySA"
                                 app:icon="@drawable/ic_search" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
-
-                    <TextView
-                        android:id="@+id/contactosAguaTitulo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="Contacto y emergencias"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                    <TextView
-                        android:id="@+id/contactosAguaZona"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <LinearLayout
                         android:id="@+id/contactosAgua"
@@ -445,7 +469,7 @@
                         android:orientation="vertical" />
                 </LinearLayout>
 
-                <!-- Gas -->
+                <!-- ===== GAS ===== -->
                 <LinearLayout
                     android:id="@+id/panelGas"
                     android:layout_width="match_parent"
@@ -453,49 +477,95 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/notaGas"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="?attr/colorSurfaceContainer"
-                        android:padding="12dp"
-                        android:text="MetroGAS y Naturgy BAN no publican información de cortes. Para reclamos usá los contactos de abajo."
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    <include
+                        android:id="@+id/heroGas"
+                        layout="@layout/view_hero" />
 
-                    <TextView
-                        android:id="@+id/seguridadGas"
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Tarjeta.Grande"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="?attr/colorSurfaceContainer"
-                        android:padding="12dp"
-                        android:text="⚠ Si sentís olor a gas: no prendas ni apagues luces ni artefactos, no fumes, abrí puertas y ventanas, cerrá la llave de paso y llamá a emergencias desde afuera."
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+                        android:layout_marginTop="12dp">
 
-                    <TextView
-                        android:id="@+id/contactosGasTitulo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="Contacto y emergencias"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="20dp">
 
-                    <TextView
-                        android:id="@+id/contactosGasZona"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_warning"
+                                    app:tint="@color/falla" />
+
+                                <TextView
+                                    style="@style/Texto.Titular"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:text="Si sentís olor a gas"
+                                    android:textSize="18sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:lineSpacingExtra="4dp"
+                                android:text="1. No prendas ni apagues luces ni artefactos.\n2. Abrí puertas y ventanas.\n3. Cerrá la llave de paso.\n4. Llamá a emergencias desde afuera."
+                                android:textColor="@color/tinta"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/emergenciaGas"
+                                style="@style/Boton.Principal"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                app:backgroundTint="@color/falla"
+                                app:icon="@drawable/ic_phone" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
                         android:id="@+id/contactosGas"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical" />
+
+                    <TextView
+                        style="@style/Texto.Etiqueta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="MetroGAS y Naturgy BAN no publican información de cortes: para reclamos usá estos contactos." />
                 </LinearLayout>
+
+                <TextView
+                    style="@style/Texto.Etiqueta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:text="Datos: ENRE y sitios oficiales de cada empresa. App no oficial." />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/blanco"
+        app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/nav_servicios" />
 </LinearLayout>

@@ -15,16 +15,21 @@ android {
         applicationId = "ar.cortesenre"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "2.0"
         val buildDate = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"))
             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+        // Solo textos en español: quita del APK las traducciones de las bibliotecas (cientos de KB)
+        resourceConfigurations += listOf("es")
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: quita el código y los recursos que no se usan y optimiza el resto (APK mucho más chico)
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Versión optimizada (no depurable): Android la compila y ejecuta con menos CPU que la de depuración.
             // Se firma con la misma clave que las versiones anteriores para que se instale encima sin perder datos.
             signingConfig = signingConfigs.getByName("debug")
@@ -36,6 +41,20 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { viewBinding = true; buildConfig = true }
+    packaging {
+        resources {
+            // Metadatos que solo usan herramientas de desarrollo
+            excludes += listOf(
+                "META-INF/*.version", "META-INF/*.kotlin_module", "META-INF/**/LICENSE*",
+                "kotlin/**", "DebugProbesKt.bin", "**/*.properties"
+            )
+        }
+    }
+    // No incluir en el APK el bloque de metadatos de dependencias
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 }
 
 dependencies {

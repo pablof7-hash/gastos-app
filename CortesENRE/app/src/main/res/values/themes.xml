@@ -1,7 +1,16 @@
 <resources>
-    <style name="Theme.CortesENRE" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#1B5FAE</item>
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+    <!-- Tema claro fijo, con los colores de la maqueta (no se usan los colores dinámicos del fondo de pantalla) -->
+    <style name="Theme.CortesENRE" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primario</item>
+        <item name="colorOnPrimary">@color/blanco</item>
+        <item name="colorSurface">@color/blanco</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="colorOnSurfaceVariant">@color/texto2</item>
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/blanco</item>
+        <item name="materialCardViewStyle">@style/Tarjeta</item>
     </style>
 </resources>

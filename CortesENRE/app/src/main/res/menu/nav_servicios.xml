@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/navLuz" android:icon="@drawable/ic_bolt" android:title="Luz" />
+    <item android:id="@+id/navAgua" android:icon="@drawable/ic_water" android:title="Agua" />
+    <item android:id="@+id/navGas" android:icon="@drawable/ic_flame" android:title="Gas" />
+</menu>

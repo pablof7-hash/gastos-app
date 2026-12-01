@@ -36,28 +36,23 @@ class InicioActivity : AppCompatActivity() {
         else mostrarEstado("Sin permiso de ubicación. Podés buscar escribiendo una dirección.")
     }
 
-    private val modoGps get() = b.modo.checkedButtonId == R.id.modoGps
+    private var modoGps = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         b = ActivityInicioBinding.inflate(layoutInflater)
         setContentView(b.root)
 
-        b.toolbar.setOnMenuItemClickListener {
-            if (it.itemId == R.id.acerca) Dialogos.acercaDe(this)
-            true
-        }
+        b.acerca.setOnClickListener { Dialogos.acercaDe(this) }
 
-        b.modo.check(if (prefs.getString("modo", "gps") == "dir") R.id.modoDireccion else R.id.modoGps)
+        // Segmentos "Mi ubicación" / "Dirección"
+        modoGps = prefs.getString("modo", "dir") != "dir"
         b.direccion.setText(prefs.getString("direccion", ""))
         actualizarModo()
-        b.modo.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            prefs.edit().putString("modo", if (id == R.id.modoGps) "gps" else "dir").apply()
-            actualizarModo()
-        }
-        b.usarGps.setOnClickListener { buscarConGps() }
-        b.buscar.setOnClickListener { buscarDireccion() }
+        b.modoGps.setOnClickListener { cambiarModo(true) }
+        b.modoDireccion.setOnClickListener { cambiarModo(false) }
+        b.consultar.setOnClickListener { if (modoGps) buscarConGps() else buscarDireccion() }
+        mostrarRecientes()
         b.direccion.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_SEARCH) { buscarDireccion(); true } else false
         }
@@ -76,10 +71,31 @@ class InicioActivity : AppCompatActivity() {
         })
     }
 
+    private fun cambiarModo(gps: Boolean) {
+        modoGps = gps
+        prefs.edit().putString("modo", if (gps) "gps" else "dir").apply()
+        actualizarModo()
+    }
+
     private fun actualizarModo() {
+        b.modoGps.isChecked = modoGps
+        b.modoDireccion.isChecked = !modoGps
         b.panelDireccion.visibility = if (modoGps) View.GONE else View.VISIBLE
-        b.usarGps.visibility = if (modoGps) View.VISIBLE else View.GONE
+        b.consultar.text = if (modoGps) "Usar mi ubicación" else "Consultar servicios"
         b.estado.visibility = View.GONE
+    }
+
+    /** Últimas direcciones consultadas (hasta 3): tocar una abre los servicios sin volver a buscarla. */
+    private fun mostrarRecientes() {
+        val lista = Recientes.leer(prefs)
+        b.listaRecientes.removeAllViews()
+        b.panelRecientes.visibility = if (lista.isEmpty()) View.GONE else View.VISIBLE
+        lista.forEach { r ->
+            val v = ar.cortesenre.databinding.ItemRecienteBinding.inflate(layoutInflater, b.listaRecientes, false)
+            v.texto.text = r.descripcion
+            v.card.setOnClickListener { abrirServicios(r.lat, r.lon, r.descripcion) }
+            b.listaRecientes.addView(v.root)
+        }
     }
 
     private fun tienePermiso() =
@@ -135,6 +151,8 @@ class InicioActivity : AppCompatActivity() {
                 return@launch
             }
             prefs.edit().putString("direccion", texto).apply()
+            Recientes.agregar(prefs, lugar)
+            mostrarRecientes()
             abrirServicios(lugar.lat, lugar.lon, lugar.descripcion)
         }
     }
@@ -150,8 +168,7 @@ class InicioActivity : AppCompatActivity() {
 
     private fun cargando(si: Boolean, msg: String? = null) {
         b.progreso.visibility = if (si) View.VISIBLE else View.GONE
-        b.usarGps.isEnabled = !si
-        b.buscar.isEnabled = !si
+        b.consultar.isEnabled = !si
         if (msg != null) mostrarEstado(msg, error = false) else b.estado.visibility = View.GONE
     }
 
@@ -162,6 +179,27 @@ class InicioActivity : AppCompatActivity() {
             else MaterialColors.getColor(b.estado, com.google.android.material.R.attr.colorOnSurfaceVariant)
         )
         b.estado.visibility = View.VISIBLE
+    }
+}
+
+/** Direcciones consultadas hace poco, guardadas en el teléfono. */
+object Recientes {
+    private const val CLAVE = "recientes"
+    private const val MAX = 3
+
+    fun leer(prefs: android.content.SharedPreferences): List<Lugar> = runCatching {
+        val a = org.json.JSONArray(prefs.getString(CLAVE, "[]"))
+        (0 until a.length()).map {
+            val o = a.getJSONObject(it)
+            Lugar(o.getDouble("lat"), o.getDouble("lon"), o.getString("d"))
+        }
+    }.getOrDefault(emptyList())
+
+    fun agregar(prefs: android.content.SharedPreferences, l: Lugar) {
+        val lista = (listOf(l) + leer(prefs).filter { it.descripcion != l.descripcion }).take(MAX)
+        val a = org.json.JSONArray()
+        lista.forEach { a.put(org.json.JSONObject().put("lat", it.lat).put("lon", it.lon).put("d", it.descripcion)) }
+        prefs.edit().putString(CLAVE, a.toString()).apply()
     }
 }
 

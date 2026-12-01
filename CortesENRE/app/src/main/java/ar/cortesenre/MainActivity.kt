@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
         get() = Estado.datosHora
         set(v) { Estado.datosHora = v }
     private var trabajo: Job? = null
+    private var zona: Zona? = null
 
     private val radioKm: Double
         get() = when (b.radios.checkedChipId) {
@@ -80,23 +81,17 @@ class MainActivity : AppCompatActivity() {
         }
         b.swipe.setOnRefreshListener { refrescar() }
 
-        // Pestañas por servicio
-        b.tabs.addTab(b.tabs.newTab().setText("Luz").setIcon(R.drawable.ic_bolt))
-        b.tabs.addTab(b.tabs.newTab().setText("Agua").setIcon(R.drawable.ic_water))
-        b.tabs.addTab(b.tabs.newTab().setText("Gas").setIcon(R.drawable.ic_flame))
-        b.tabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
-                prefs.edit().putInt("pestania", tab.position).apply()
-                mostrarPestania(tab.position)
-            }
-            override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
-            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
-        })
+        // Navegación inferior Luz · Agua · Gas
+        b.bottomNav.setOnItemSelectedListener { item ->
+            val i = when (item.itemId) { R.id.navAgua -> 1; R.id.navGas -> 2; else -> 0 }
+            prefs.edit().putInt("pestania", i).apply()
+            mostrarPestania(i)
+            true
+        }
         val pestania = prefs.getInt("pestania", 0).coerceIn(0, 2)
-        b.tabs.getTabAt(pestania)?.select()
+        b.bottomNav.selectedItemId = listOf(R.id.navLuz, R.id.navAgua, R.id.navGas)[pestania]
         mostrarPestania(pestania)
-        mostrarZona(null)
-
+        
         // Agua: consulta de AySA por número de cuenta
         b.cuentaAysa.setText(prefs.getString("cuentaAysa", ""))
         b.consultarAysa.setOnClickListener { consultarAysa() }
@@ -168,6 +163,8 @@ class MainActivity : AppCompatActivity() {
             throw e
         } catch (e: Exception) {
             cargando(false)
+            items.hero(b.heroLuz, Estilo.LUZ, zona?.luz?.let { "Te corresponde ${it.nombre}" } ?: "Luz",
+                "No se pudieron descargar los cortes del ENRE. Deslizá hacia abajo para reintentar.")
             if (manual) Snackbar.make(b.root, "No se pudo actualizar. Revisá la conexión.", Snackbar.LENGTH_LONG).show()
             mostrarEstado("No se pudieron descargar los datos del ENRE. Revisá la conexión y deslizá hacia abajo para reintentar.\n(${e.message})")
         }
@@ -192,22 +189,22 @@ class MainActivity : AppCompatActivity() {
         b.panelLuz.visibility = if (i == 0) View.VISIBLE else View.GONE
         b.panelAgua.visibility = if (i == 1) View.VISIBLE else View.GONE
         b.panelGas.visibility = if (i == 2) View.VISIBLE else View.GONE
+        b.toolbar.title = listOf("Luz", "Agua", "Gas")[i]
+        // El indicador de la pestaña activa toma el color de su servicio
+        val indicador = listOf(R.color.luz_indicador, R.color.agua_indicador, R.color.gas_indicador)[i]
+        b.bottomNav.itemActiveIndicatorColor = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, indicador))
     }
 
-    /** Muestra qué empresa presta cada servicio en la ubicación y sus contactos. Sin ubicación muestra todas. */
+    /** Qué empresa presta cada servicio en la ubicación: tarjetas de resumen y contactos. */
     private fun mostrarZona(z: Zona?) {
+        zona = z
         val partido = z?.partido?.let { Zonas.nombreLindo(it) }
-        val sinUbicacion = "No se pudo determinar la ubicación."
 
-        // Luz
+        // Luz: el resumen definitivo llega con los datos del ENRE (mostrarHeroLuz)
+        mostrarHeroLuz(null)
         b.contactosLuz.removeAllViews()
-        b.contactosLuzZona.text = when {
-            z == null -> sinUbicacion
-            z.luz != null -> "En esta ubicación${partido?.let { " ($it)" } ?: ""} la luz la distribuye ${z.luz.nombre}."
-            else -> "La ubicación está fuera del área de EDENOR y EDESUR."
-        }
         if (z?.luz != null) {
-            b.contactosLuz.addView(items.prestador(b.contactosLuz, z.luz, "Te corresponde por la dirección consultada", destacada = true))
+            b.contactosLuz.addView(items.prestador(b.contactosLuz, z.luz, "", Estilo.LUZ_OK))
         } else {
             b.contactosLuz.addView(items.prestador(b.contactosLuz, Contactos.EDENOR))
             b.contactosLuz.addView(items.prestador(b.contactosLuz, Contactos.EDESUR))
@@ -215,33 +212,62 @@ class MainActivity : AppCompatActivity() {
         b.contactosLuz.addView(items.prestador(b.contactosLuz, Contactos.ENREGE_LUZ))
 
         // Agua
-        b.contactosAgua.removeAllViews()
-        b.contactosAguaZona.text = when {
-            z == null -> sinUbicacion
-            z.aysa == true -> "AySA presta servicio en $partido (en algunas zonas la red puede no llegar)."
-            z.aysa == false -> "AySA no presta servicio en $partido según su área de concesión: el agua la provee el municipio, una cooperativa u otro prestador. Consultá en tu factura."
-            else -> "La ubicación está fuera del AMBA; AySA podría no prestar servicio ahí."
+        when (z?.aysa) {
+            true -> items.hero(b.heroAgua, Estilo.AGUA, "Te corresponde AySA", "AySA presta servicio en $partido")
+            false -> items.hero(b.heroAgua, Estilo.AGUA, "AySA no presta servicio acá",
+                "En $partido el agua la provee el municipio, una cooperativa u otro prestador. Fijate en tu factura.")
+            null -> items.hero(b.heroAgua, Estilo.AGUA, "Fuera del área de AySA", "La ubicación está fuera del AMBA.")
         }
-        b.contactosAgua.addView(
-            items.prestador(b.contactosAgua, Contactos.AYSA, destacada = z?.aysa == true)
-        )
+        b.contactosAgua.removeAllViews()
+        b.contactosAgua.addView(items.prestador(b.contactosAgua, Contactos.AYSA, "", if (z?.aysa == true) Estilo.AGUA else null))
         b.contactosAgua.addView(items.prestador(b.contactosAgua, Contactos.ERAS))
 
         // Gas
-        b.contactosGas.removeAllViews()
-        b.contactosGasZona.text = when {
-            z == null -> sinUbicacion
-            z.gas != null -> "En $partido el gas lo distribuye ${z.gas.nombre}."
-            partido != null -> "No pudimos confirmar qué empresa distribuye el gas en $partido. Fijate en tu factura."
-            else -> "La ubicación está fuera del AMBA."
+        val gas = z?.gas
+        when {
+            gas != null -> items.hero(b.heroGas, Estilo.GAS, "Te corresponde ${gas.nombre}",
+                if (gas === Contactos.METROGAS) "CABA y zona sur del AMBA · $partido" else "Zona norte y oeste del AMBA · $partido")
+            partido != null -> items.hero(b.heroGas, Estilo.GAS, "Distribuidora sin confirmar",
+                "No pudimos confirmar quién distribuye el gas en $partido. Fijate en tu factura.")
+            else -> items.hero(b.heroGas, Estilo.GAS, "Fuera del AMBA", "La ubicación está fuera del área de MetroGAS y Naturgy BAN.")
         }
-        if (z?.gas != null) {
-            b.contactosGas.addView(items.prestador(b.contactosGas, z.gas, "Te corresponde por la dirección consultada", destacada = true))
+        val emergencia = gas?.contactos?.firstOrNull { it.tipo == TipoContacto.TELEFONO }
+        b.emergenciaGas.visibility = if (emergencia != null) View.VISIBLE else View.GONE
+        if (emergencia != null) {
+            b.emergenciaGas.text = "Emergencias ${emergencia.numero}"
+            b.emergenciaGas.setOnClickListener { items.llamar(emergencia.numero) }
+        }
+        b.contactosGas.removeAllViews()
+        if (gas != null) {
+            b.contactosGas.addView(items.prestador(b.contactosGas, gas, "", Estilo.GAS))
         } else {
             b.contactosGas.addView(items.prestador(b.contactosGas, Contactos.METROGAS, "CABA y zona sur"))
             b.contactosGas.addView(items.prestador(b.contactosGas, Contactos.NATURGY, "Zona norte y oeste"))
         }
         b.contactosGas.addView(items.prestador(b.contactosGas, Contactos.ENREGE_GAS))
+    }
+
+    /** Resumen de la luz: rojo si hay cortes o fallas cerca, verde si no; mientras carga, el color de la luz. */
+    private fun mostrarHeroLuz(r: Reporte?) {
+        val luz = zona?.luz
+        val empresa = luz?.let { "Te corresponde ${it.nombre}" } ?: "Fuera del área de EDENOR y EDESUR"
+        if (r == null) {
+            items.hero(b.heroLuz, Estilo.LUZ, luz?.let { "Te corresponde ${it.nombre}" } ?: "Luz", "Consultando los cortes del ENRE…")
+            return
+        }
+        val km = Analisis.fmtRadio(r.radioKm)
+        val fallasCerca = r.fallas.count { it.cercana }
+        val partes = mutableListOf(empresa)
+        if (r.cercanos.isNotEmpty()) partes += "${r.cercanos.size} ${if (r.cercanos.size == 1) "corte" else "cortes"} a menos de $km km"
+        if (fallasCerca > 0) {
+            val d = r.fallas.filter { it.cercana }.mapNotNull { it.distanciaKm }.minOrNull()
+            partes += "$fallasCerca ${if (fallasCerca == 1) "falla importante" else "fallas importantes"}" + (d?.let { " a ${Analisis.fmtKm(it)}" } ?: "")
+        }
+        if (r.cercanos.isEmpty() && fallasCerca == 0) {
+            items.hero(b.heroLuz, Estilo.LUZ_OK, "Sin cortes cerca tuyo", "$empresa · ningún corte a menos de $km km")
+        } else {
+            items.hero(b.heroLuz, Estilo.LUZ_CORTES, "Hay cortes cerca tuyo", partes.joinToString(" · "))
+        }
     }
 
     private fun consultarAysa() {
@@ -260,7 +286,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun mostrarLugar(texto: String) {
         b.lugar.text = texto
-        b.lugar.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_place, 0, 0, 0)
+        val pin = ContextCompat.getDrawable(this, R.drawable.ic_place)?.mutate()?.apply {
+            val t = (16 * resources.displayMetrics.density).toInt()
+            setBounds(0, 0, t, t)
+            setTint(ContextCompat.getColor(this@MainActivity, R.color.texto3))
+        }
+        b.lugar.setCompoundDrawablesRelative(pin, null, null, null)
         b.lugar.visibility = View.VISIBLE
     }
 
@@ -278,11 +309,20 @@ class MainActivity : AppCompatActivity() {
             }
             det.text = buildString {
                 append("usuarios sin luz")
-                t?.ayer?.let { append("\nayer: ${Analisis.fmt(it)}") }
+                t?.ayer?.let { append(" · ayer ${Analisis.fmt(it)}") }
             }
         }
         total(Empresa.EDENOR, b.totalEdenor, b.detalleEdenor)
         total(Empresa.EDESUR, b.totalEdesur, b.detalleEdesur)
+        val dos = (2 * resources.displayMetrics.density).toInt()
+        val mia = zona?.luz
+        b.cardEdenor.strokeWidth = if (mia === Contactos.EDENOR) dos else 0
+        b.cardEdenor.strokeColor = ContextCompat.getColor(this, R.color.edenor)
+        b.etiquetaEdenor.text = if (mia === Contactos.EDENOR) "EDENOR · tu zona" else "EDENOR"
+        b.cardEdesur.strokeWidth = if (mia === Contactos.EDESUR) dos else 0
+        b.cardEdesur.strokeColor = ContextCompat.getColor(this, R.color.edesur)
+        b.etiquetaEdesur.text = if (mia === Contactos.EDESUR) "EDESUR · tu zona" else "EDESUR"
+        mostrarHeroLuz(r)
         val hora = r.tablas.values.map { it.ultimaActualizacion }.firstOrNull { it.isNotBlank() }
         val consultado = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale("es", "AR")).format(java.util.Date(datosHora))
         b.actualizado.text = when {
@@ -316,11 +356,8 @@ class MainActivity : AppCompatActivity() {
 
         // Programados por comunicado y preventivos
         b.listaProgramados.removeAllViews()
-        if (r.programadosComunicado.isEmpty()) {
-            items.vacio(b.listaProgramados, "No hay cortes programados por comunicado ni preventivos informados.")
-        } else {
-            r.programadosComunicado.forEach { (e, c) -> b.listaProgramados.addView(items.programado(b.listaProgramados, e, c)) }
-        }
+        b.seccionProgramados.visibility = if (r.programadosComunicado.isEmpty()) View.GONE else View.VISIBLE
+        r.programadosComunicado.forEach { (e, c) -> b.listaProgramados.addView(items.programado(b.listaProgramados, e, c)) }
     }
 
     /** Hora en que el ENRE publicó los datos (la de las tablas, o la del mapa si faltan). */
