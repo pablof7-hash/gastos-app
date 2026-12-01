@@ -15,8 +15,8 @@ android {
         applicationId = "ar.cortesenre"
         minSdk = 24
         targetSdk = 34
-        versionCode = 9
-        versionName = "2.0"
+        versionCode = 10
+        versionName = "2.1"
         val buildDate = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"))
             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")

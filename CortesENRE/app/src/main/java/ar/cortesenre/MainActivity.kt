@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.mapaOficial -> WebActivity.abrirUrls(this, "Mapa oficial ENRE", Red.MAPA_OFICIAL)
                 R.id.tablaEdenor -> WebActivity.abrirUrls(this, "Cortes EDENOR", Red.TABLA_EDENOR)
                 R.id.tablaEdesur -> WebActivity.abrirUrls(this, "Cortes EDESUR", Red.TABLA_EDESUR)
+                R.id.medir -> Diagnostico.medir(this)
                 R.id.acerca -> Dialogos.acercaDe(this)
             }
             true

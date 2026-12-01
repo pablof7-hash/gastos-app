@@ -221,6 +221,7 @@ object Dialogos {
                     "App no oficial. Compilada el ${BuildConfig.BUILD_DATE}."
             )
             .setPositiveButton("OK", null)
+            .setNeutralButton("Medir consumo") { _, _ -> Diagnostico.medir(a) }
             .show()
     }
 }
