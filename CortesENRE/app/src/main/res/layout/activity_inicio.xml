@@ -83,36 +83,6 @@
                 android:text="¿Dónde querés consultar?"
                 android:textSize="32sp" />
 
-            <!-- Segmentos: Mi ubicación / Dirección -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_segmentos"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/modoGps"
-                    style="@style/Boton.Segmento"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="2dp"
-                    android:layout_weight="1"
-                    android:text="Mi ubicación"
-                    app:icon="@drawable/ic_gps" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/modoDireccion"
-                    style="@style/Boton.Segmento"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="2dp"
-                    android:layout_weight="1"
-                    android:text="Dirección"
-                    app:icon="@drawable/ic_search" />
-            </LinearLayout>
-
             <!-- Dirección -->
             <LinearLayout
                 android:id="@+id/panelDireccion"

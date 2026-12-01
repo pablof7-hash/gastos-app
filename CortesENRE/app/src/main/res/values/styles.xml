@@ -50,17 +50,4 @@
         <item name="cornerRadius">28dp</item>
         <item name="backgroundTint">@color/primario</item>
     </style>
-
-    <!-- Segmentos "Mi ubicación / Dirección" -->
-    <style name="Boton.Segmento" parent="Widget.Material3.Button.TextButton.Icon">
-        <item name="android:minHeight">44dp</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:checkable">true</item>
-        <item name="cornerRadius">12dp</item>
-        <item name="backgroundTint">@color/segmento_fondo_sel</item>
-        <item name="android:textColor">@color/segmento_texto</item>
-        <item name="iconTint">@color/segmento_texto</item>
-        <item name="rippleColor">#1FFFFFFF</item>
-    </style>
 </resources>
