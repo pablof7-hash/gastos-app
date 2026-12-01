@@ -175,13 +175,7 @@ class Items(private val a: Activity) {
 
     /** Tocar un corte o una falla lo muestra en el mapa. */
     private fun abrirMapa(lat: Double, lon: Double) {
-        if (Estado.reporte == null) return
-        a.startActivity(
-            Intent(a, WebActivity::class.java)
-                .putExtra(WebActivity.EXTRA_MAPA, true)
-                .putExtra(WebActivity.EXTRA_TITULO, "Mapa de cortes")
-                .putExtra(WebActivity.EXTRA_FOCO_LAT, lat)
-                .putExtra(WebActivity.EXTRA_FOCO_LON, lon)
-        )
+        val r = Estado.reporte ?: return
+        WebActivity.abrirMapa(a, r, lat, lon)
     }
 }

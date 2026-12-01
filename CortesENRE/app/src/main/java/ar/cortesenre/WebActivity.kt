@@ -25,10 +25,43 @@ class WebActivity : AppCompatActivity() {
         const val EXTRA_TITULO = "titulo"
         const val EXTRA_URLS = "urls"
         const val EXTRA_MAPA = "mapa"
-        const val EXTRA_FOCO_LAT = "focoLat"
-        const val EXTRA_FOCO_LON = "focoLon"
         const val EXTRA_HORIZONTAL = "horizontal"
         const val EXTRA_JS = "js"
+        const val EXTRA_ARCHIVO = "archivo"
+
+        /** Abre el mapa propio con los cortes del reporte, centrado en (focoLat, focoLon). */
+        fun abrirMapa(ctx: Context, r: Reporte, focoLat: Double, focoLon: Double) {
+            val o = JSONObject()
+            o.put("lat", r.lat)
+            o.put("lon", r.lon)
+            o.put("radioKm", r.radioKm)
+            o.put("foco", JSONObject().put("lat", focoLat).put("lon", focoLon))
+            val arr = JSONArray()
+            r.puntos.forEach { p ->
+                arr.put(
+                    JSONObject()
+                        .put("lat", p.lat).put("lon", p.lon)
+                        .put("e", p.empresa?.nombre ?: "")
+                        .put("t", p.tension.name)
+                        .put("titulo", p.titulo)
+                        .put("loc", p.localidad)
+                        .put("partido", p.partido)
+                        .put("u", p.usuarios)
+                        .put("norm", p.normalizacion)
+                        .put("alim", p.alimentador)
+                        .put("d", Analisis.distanciaKm(r.lat, r.lon, p.lat, p.lon))
+                )
+            }
+            o.put("puntos", arr)
+            val archivo = java.io.File(ctx.cacheDir, "mapa.json")
+            archivo.writeText(o.toString())
+            ctx.startActivity(
+                Intent(ctx, WebActivity::class.java)
+                    .putExtra(EXTRA_MAPA, true)
+                    .putExtra(EXTRA_TITULO, "Mapa de cortes")
+                    .putExtra(EXTRA_ARCHIVO, archivo.absolutePath)
+            )
+        }
 
         fun abrirUrls(ctx: Context, titulo: String, urls: List<String>, horizontal: Boolean = false, jsAlCargar: String? = null) {
             ctx.startActivity(
@@ -126,35 +159,9 @@ class WebActivity : AppCompatActivity() {
         }
     }
 
-    private fun datosMapa(): String {
-        val r = Estado.reporte ?: return "null"
-        val o = JSONObject()
-        o.put("lat", r.lat)
-        o.put("lon", r.lon)
-        o.put("radioKm", r.radioKm)
-        if (intent.hasExtra(EXTRA_FOCO_LAT)) {
-            o.put("foco", JSONObject().put("lat", intent.getDoubleExtra(EXTRA_FOCO_LAT, 0.0))
-                .put("lon", intent.getDoubleExtra(EXTRA_FOCO_LON, 0.0)))
-        }
-        val arr = JSONArray()
-        r.puntos.forEach { p ->
-            arr.put(
-                JSONObject()
-                    .put("lat", p.lat).put("lon", p.lon)
-                    .put("e", p.empresa?.nombre ?: "")
-                    .put("t", p.tension.name)
-                    .put("titulo", p.titulo)
-                    .put("loc", p.localidad)
-                    .put("partido", p.partido)
-                    .put("u", p.usuarios)
-                    .put("norm", p.normalizacion)
-                    .put("alim", p.alimentador)
-                    .put("d", Analisis.distanciaKm(r.lat, r.lon, p.lat, p.lon))
-            )
-        }
-        o.put("puntos", arr)
-        return o.toString()
-    }
+    /** Datos del mapa: los escribe la pantalla de servicios en un archivo, porque este visor corre en otro proceso. */
+    private fun datosMapa(): String =
+        intent.getStringExtra(EXTRA_ARCHIVO)?.let { runCatching { java.io.File(it).readText() }.getOrNull() } ?: "null"
 
     // Al salir de la pantalla (otra app, pantalla apagada) la página deja de ejecutar código:
     // así un mapa o un gráfico abierto no gasta batería en segundo plano.
@@ -175,5 +182,8 @@ class WebActivity : AppCompatActivity() {
         (b.web.parent as? android.view.ViewGroup)?.removeView(b.web)
         b.web.destroy()
         super.onDestroy()
+        // El visor corre en su propio proceso (":web" en el manifiesto). Al salir de la pantalla se lo termina:
+        // así no quedan hilos ni procesos del motor web (Chromium) corriendo después de ver el mapa o el gráfico.
+        if (isFinishing) android.os.Process.killProcess(android.os.Process.myPid())
     }
 }

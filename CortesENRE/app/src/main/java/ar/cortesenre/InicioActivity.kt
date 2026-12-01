@@ -28,6 +28,7 @@ class InicioActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("cortes", MODE_PRIVATE) }
     private var trabajo: Job? = null
     private var ultimoAtras = 0L
+    private var saliendo = false
 
     private val pedirPermiso = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -62,7 +63,8 @@ class InicioActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 val ahora = System.currentTimeMillis()
                 if (ahora - ultimoAtras < 2000) {
-                    finish()
+                    saliendo = true
+                    finishAndRemoveTask()
                 } else {
                     ultimoAtras = ahora
                     Toast.makeText(this@InicioActivity, "Presioná atrás otra vez para salir", Toast.LENGTH_SHORT).show()
@@ -75,6 +77,25 @@ class InicioActivity : AppCompatActivity() {
         modoGps = gps
         prefs.edit().putString("modo", if (gps) "gps" else "dir").apply()
         actualizarModo()
+    }
+
+    /**
+     * Al salir de la pantalla (otra app, pantalla apagada) se cancela lo que esté en curso:
+     * la búsqueda de ubicación (apaga el GPS) o de la dirección. No queda nada corriendo.
+     */
+    override fun onStop() {
+        super.onStop()
+        if (trabajo?.isActive == true) {
+            trabajo?.cancel()
+            cargando(false)
+            mostrarEstado("Búsqueda cancelada al salir de la app. Volvé a tocar el botón para buscar.", error = false)
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // Salida con doble "atrás": se termina el proceso para que no quede ningún hilo de la app.
+        if (saliendo) android.os.Process.killProcess(android.os.Process.myPid())
     }
 
     private fun actualizarModo() {

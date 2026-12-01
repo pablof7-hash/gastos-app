@@ -11,6 +11,12 @@ import java.net.URL
 object Red {
     const val UA = "Mozilla/5.0 (Linux; Android) CortesENRE/1.0"
 
+    init {
+        // Sin conexiones persistentes: cada descarga abre su conexión y la cierra al terminar,
+        // así no quedan sockets abiertos ni la radio de datos activa después de consultar.
+        System.setProperty("http.keepAlive", "false")
+    }
+
     // El ENRE publica los mismos archivos en dos servidores; se prueba el nuevo y luego el viejo.
     private val MAPA = listOf(
         "https://cortes.enre.gov.ar/mapacortes/datos/Datos_PaginaWeb.js",
@@ -41,8 +47,10 @@ object Red {
     fun get(url: String, headers: Map<String, String> = emptyMap()): String {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = 15_000
-            c.readTimeout = 20_000
+            c.connectTimeout = 10_000
+            c.readTimeout = 15_000
+            c.useCaches = false
+            c.setRequestProperty("Connection", "close")
             c.setRequestProperty("User-Agent", UA)
             c.setRequestProperty("Cache-Control", "no-cache")
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }

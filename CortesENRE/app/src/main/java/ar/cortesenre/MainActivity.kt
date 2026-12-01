@@ -117,6 +117,19 @@ class MainActivity : AppCompatActivity() {
 
 
     /** Botón "Actualizar" y deslizar hacia abajo: siempre vuelve a descargar los datos del ENRE. */
+    /**
+     * Al salir de la pantalla se cancela una descarga en curso: los datos solo se piden con la app a la vista.
+     * Lo ya descargado se conserva; para traer datos nuevos se usa Actualizar.
+     */
+    override fun onStop() {
+        super.onStop()
+        if (trabajo?.isActive == true) {
+            trabajo?.cancel()
+            cargando(false)
+            mostrarEstado("La consulta se interrumpió al salir de la app. Deslizá hacia abajo para actualizar.", error = false)
+        }
+    }
+
     private fun refrescar() {
         val la = lat; val lo = lon
         if (la == null || lo == null) { b.swipe.isRefreshing = false; return }
