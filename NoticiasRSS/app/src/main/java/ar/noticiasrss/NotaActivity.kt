@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -12,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.browser.customtabs.CustomTabsIntent
 
 class NotaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,7 +63,7 @@ class NotaActivity : AppCompatActivity() {
         boton.addView(icono(R.drawable.ic_incognito, AC_TX, 24))
         boton.agregar(texto("Abrir en Chrome incógnito", 16f, AC_TX, true), WRAP, WRAP, l = 10)
         pie.agregar(boton)
-        pie.agregar(texto("Se abre una pestaña privada, sin historial ni cookies.", 12f, MU).apply { gravity = Gravity.CENTER }, t = 8)
+        pie.agregar(texto("Pestaña privada de Chrome: sin historial ni cookies, se borra al cerrarla.", 12f, MU).apply { gravity = Gravity.CENTER }, t = 8)
         raiz.agregar(pie)
         setContentView(raiz)
     }
@@ -72,19 +74,25 @@ class NotaActivity : AppCompatActivity() {
     }
 
     companion object {
-        /** Pide a Chrome una pestaña de incógnito; si Chrome no está instalado, copia el enlace. */
+        /**
+         * Chrome ignora el pedido de incógnito de apps de terceros (solo lo acepta de Google), así que se usa
+         * una pestaña efímera de Chrome (Custom Tab): sin historial ni cookies, se borra al cerrarla.
+         * Necesita Chrome 137 o más nuevo; si no está, se copia el enlace y no se abre nada en modo normal.
+         */
+        /** Chrome declara la categoría EphemeralBrowsing en su servicio de Custom Tabs desde la versión 137. */
+        private fun soportaEfimera(ctx: Context, paquete: String): Boolean =
+            ctx.packageManager.queryIntentServices(Intent("android.support.customtabs.action.CustomTabsService"), PackageManager.GET_RESOLVED_FILTER)
+                .any { it.serviceInfo?.packageName == paquete && it.filter?.hasCategory("androidx.browser.customtabs.category.EphemeralBrowsing") == true }
+
         fun abrirIncognito(ctx: Context, url: String) {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                .setPackage("com.android.chrome")
-                .putExtra("com.google.android.apps.chrome.EXTRA_OPEN_NEW_INCOGNITO_TAB", true)
-                .putExtra("com.android.browser.application_id", ctx.packageName)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try {
-                ctx.startActivity(i)
-            } catch (e: ActivityNotFoundException) {
-                (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Enlace", url))
-                Toast.makeText(ctx, "Chrome no está instalado. Copié el enlace.", Toast.LENGTH_LONG).show()
+            val chrome = "com.android.chrome"
+            if (soportaEfimera(ctx, chrome)) {
+                val t = CustomTabsIntent.Builder().setShareState(CustomTabsIntent.SHARE_STATE_OFF).build()
+                t.intent.setPackage(chrome).putExtra("androidx.browser.customtabs.extra.ENABLE_EPHEMERAL_BROWSING", true)
+                try { t.launchUrl(ctx, Uri.parse(url)); return } catch (_: ActivityNotFoundException) {}
             }
+            (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Enlace", url))
+            Toast.makeText(ctx, "Tu Chrome no permite abrir incógnito desde la app (hace falta Chrome 137 o más nuevo). Copié el enlace: pegalo en una pestaña de incógnito.", Toast.LENGTH_LONG).show()
         }
     }
 }
