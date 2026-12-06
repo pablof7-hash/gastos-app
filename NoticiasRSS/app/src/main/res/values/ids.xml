@@ -1,0 +1,6 @@
+<resources>
+    <item name="v_img" type="id" />
+    <item name="v_titulo" type="id" />
+    <item name="v_resumen" type="id" />
+    <item name="v_meta" type="id" />
+</resources>

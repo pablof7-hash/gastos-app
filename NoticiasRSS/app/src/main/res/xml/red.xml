@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- El feed de CNN solo se sirve por http; el resto de la app exige https. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">rss.cnn.com</domain>
+    </domain-config>
+</network-security-config>
