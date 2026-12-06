@@ -96,7 +96,7 @@ class MapaLayout(ctx: Context, private val paises: List<Pais>, private val alEle
             val x = px(p.lon); val y = py(p.lat)
             val ancho = v.measuredWidth
             var izq = if (p.chipIzq) x - dp(12) - ancho else x + dp(12)
-            izq = izq.coerceIn(dp(4).toFloat(), (width - ancho - dp(4)).toFloat())
+            izq = maxOf(dp(4).toFloat(), minOf(izq, (width - ancho - dp(4)).toFloat()))
             val arriba = (y + dp(p.chipDy)).coerceAtLeast(dp(2).toFloat())
             v.layout(izq.toInt(), arriba.toInt(), izq.toInt() + ancho, arriba.toInt() + v.measuredHeight)
         }

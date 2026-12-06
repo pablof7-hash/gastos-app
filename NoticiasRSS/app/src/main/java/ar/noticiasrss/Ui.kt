@@ -84,10 +84,12 @@ fun Context.encabezado(titulo: String, sub: String): LinearLayout = LinearLayout
     agregar(texto(titulo, 32f, TX, true, true), t = 2)
 }
 
-class BanderaView(ctx: Context, private val code: String) : View(ctx) {
+class BanderaView(ctx: Context, private val code: String, private val anchoDp: Int) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     init { contentDescription = null; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(context.dp(anchoDp), context.dp(anchoDp * 2 / 3))
 
     private fun r(x: Float, y: Float, w: Float, h: Float, color: Int, c: Canvas) {
         p.style = Paint.Style.FILL; p.color = color; c.drawRect(x, y, x + w, y + h, p)
@@ -123,9 +125,7 @@ class BanderaView(ctx: Context, private val code: String) : View(ctx) {
     }
 }
 
-fun Context.bandera(code: String, anchoDp: Int): BanderaView = BanderaView(this, code).apply {
-    layoutParams = LinearLayout.LayoutParams(dp(anchoDp), dp(anchoDp * 2 / 3))
-}
+fun Context.bandera(code: String, anchoDp: Int): BanderaView = BanderaView(this, code, anchoDp)
 
 /** Cuadro con el logo del medio: monograma hasta que llega el ícono del sitio. */
 class LogoView(ctx: Context, private val tam: Int) : FrameLayout(ctx) {

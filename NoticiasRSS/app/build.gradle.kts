@@ -11,8 +11,8 @@ android {
         applicationId = "ar.noticiasrss"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         resourceConfigurations += listOf("es")
     }
 
@@ -37,6 +37,7 @@ android {
             )
         }
     }
+    testOptions { unitTests { isIncludeAndroidResources = true } }
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -51,6 +52,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     testImplementation("xmlpull:xmlpull:1.1.3.1")
 }
