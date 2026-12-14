@@ -1,3 +1,15 @@
+> **Este repositorio se reorganizó: cada app tiene ahora su propio repo.**
+>
+> | App | Repo |
+> |---|---|
+> | Ticket OCR | https://github.com/pablof7-hash/ticketocr |
+> | Servicios (ex Cortes ENRE) | https://github.com/pablof7-hash/servicios |
+> | Noticias RSS | https://github.com/pablof7-hash/noticias-rss |
+> | Multas por patente | https://github.com/pablof7-hash/multas-patente |
+> | Editor IA (archivada) | https://github.com/pablof7-hash/editor-ia |
+>
+> Este repo queda solo como archivo histórico; las versiones nuevas se publican en los repos de arriba.
+
 # Ticket OCR (gastos-app)
 
 App Android que lee tickets de compra argentinos con la cámara y extrae
